@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
-// eslint-disable-next-line no-unused-vars
+import { categoryLabel } from '../utils/categoryLabel';
+ 
 import { motion, AnimatePresence } from 'framer-motion';
 import { FaSearch, FaUser, FaHeart, FaShoppingBag, FaBars, FaTimes, FaSun, FaMoon, FaClock, FaFire } from 'react-icons/fa';
 import { Link, useNavigate } from 'react-router-dom';
@@ -57,7 +58,7 @@ function fuzzyMatch(query, target) {
   return { match: ratio > 60, score: ratio };
 }
 
-function getSuggestions(query, recentSearches) {
+function getSuggestions(query) {
   if (!query.trim()) return [];
   const results = ALL_CATEGORIES
     .map((cat) => ({ cat, ...fuzzyMatch(query, cat) }))
@@ -74,7 +75,7 @@ const Navbar = ({ onAuthOpen }) => {
   const { user, logout } = useAuth();
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [suggestions, setSuggestions] = useState([]);
+  const suggestions = getSuggestions(searchQuery);
   const [recentSearches, setRecentSearches] = useState(() => {
     try { return JSON.parse(localStorage.getItem('recentSearches')) || []; }
     catch { return []; }
@@ -107,18 +108,12 @@ const Navbar = ({ onAuthOpen }) => {
     localStorage.setItem('theme', mode);
   };
 
-  // تحديث الاقتراحات مع كل حرف
-  useEffect(() => {
-    if (searchQuery.trim()) {
-      const s = getSuggestions(searchQuery, recentSearches);
-      setSuggestions(s);
-      setShowDropdown(true);
-      setHighlightedIdx(-1);
-    } else {
-      setSuggestions([]);
-      setShowDropdown(searchOpen); // لما الإنبوت فاضي بيظهر Recent + Trending
-    }
-  }, [searchQuery, searchOpen]);
+  // تحديث القائمة مع كل حرف
+  const handleQueryChange = (value) => {
+    setSearchQuery(value);
+    setHighlightedIdx(-1);
+    setShowDropdown(value.trim() ? true : searchOpen); // لما الإنبوت فاضي بيظهر Recent + Trending
+  };
 
   // إغلاق الـ dropdown لما تضغط بره
   useEffect(() => {
@@ -229,7 +224,7 @@ const Navbar = ({ onAuthOpen }) => {
                         ref={inputRef}
                         type="text"
                         value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
+                        onChange={(e) => handleQueryChange(e.target.value)}
                         onFocus={() => setShowDropdown(true)}
                         onKeyDown={handleKeyDown}
                         placeholder="Search products..."
@@ -241,6 +236,7 @@ const Navbar = ({ onAuthOpen }) => {
                 <button
                   type="button"
                   onClick={searchOpen ? handleSearch : openSearch}
+                  aria-label="Search"
                   className="text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white transition-colors"
                 >
                   <FaSearch size={18} />
@@ -274,7 +270,7 @@ const Navbar = ({ onAuthOpen }) => {
             {/* User Desktop */}
             {user ? (
               <div className="relative group">
-                <button type="button" className="flex items-center gap-1 text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white">
+                <button type="button" aria-label="Account menu" className="flex items-center gap-1 text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white">
                   <div className="w-7 h-7 rounded-full bg-black dark:bg-white text-white dark:text-black text-xs font-bold flex items-center justify-center">
                     {userInitial}
                   </div>
@@ -288,7 +284,7 @@ const Navbar = ({ onAuthOpen }) => {
                 </div>
               </div>
             ) : (
-              <button type="button" onClick={onAuthOpen} className="text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white">
+              <button type="button" aria-label="Sign in" onClick={onAuthOpen} className="text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white">
                 <FaUser size={18} />
               </button>
             )}
@@ -324,7 +320,7 @@ const Navbar = ({ onAuthOpen }) => {
 
           {/* Mobile: show cart badge + hamburger only */}
           <div className="md:hidden ml-auto flex items-center gap-3">
-            <Link to="/cart" className="relative text-gray-600 dark:text-gray-300">
+            <Link to="/cart" aria-label="Cart" className="relative text-gray-600 dark:text-gray-300">
               <FaShoppingBag size={20} />
               {cartItems.length > 0 && (
                 <span className="absolute -top-2 -right-2 bg-black text-white dark:bg-white dark:text-black text-[9px] font-bold rounded-full min-w-[16px] h-4 flex items-center justify-center px-0.5">
@@ -332,7 +328,7 @@ const Navbar = ({ onAuthOpen }) => {
                 </span>
               )}
             </Link>
-            <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white">
+            <button type="button" aria-label={isMenuOpen ? "Close menu" : "Open menu"} aria-expanded={isMenuOpen} onClick={() => setIsMenuOpen(!isMenuOpen)} className="text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white">
               {isMenuOpen ? <FaTimes size={22} /> : <FaBars size={22} />}
             </button>
           </div>
@@ -430,7 +426,7 @@ const SearchDropdownContent = ({ query, suggestions, recentSearches, trendingSea
                 }`}
             >
               <FaSearch size={12} className="text-gray-400 flex-shrink-0" />
-              <span className="capitalize">{s}</span>
+              <span className="capitalize">{categoryLabel(s)}</span>
             </button>
           </li>
         ))}
@@ -460,7 +456,7 @@ const SearchDropdownContent = ({ query, suggestions, recentSearches, trendingSea
                 } text-gray-700 dark:text-gray-200`}
             >
               <FaClock size={12} className="text-gray-400" />
-              <span className="capitalize">{r}</span>
+              <span className="capitalize">{categoryLabel(r)}</span>
             </button>
           ))}
           <div className="mx-4 my-1 border-t border-gray-100 dark:border-gray-700" />
@@ -481,7 +477,7 @@ const SearchDropdownContent = ({ query, suggestions, recentSearches, trendingSea
             } text-gray-700 dark:text-gray-200`}
         >
           <FaFire size={12} className="text-orange-400" />
-          <span className="capitalize">{t}</span>
+          <span className="capitalize">{categoryLabel(t)}</span>
         </button>
       ))}
     </div>
@@ -492,7 +488,7 @@ const SearchDropdownContent = ({ query, suggestions, recentSearches, trendingSea
 const MobileSearch = ({ recentSearches, onSearch, onClearRecent, saveRecentSearch }) => {
   const [query, setQuery] = useState('');
   const [showDrop, setShowDrop] = useState(false);
-  const suggestions = query.trim() ? getSuggestions(query, recentSearches) : null;
+  const suggestions = query.trim() ? getSuggestions(query) : null;
 
   const handleSubmit = (e) => {
     e.preventDefault();

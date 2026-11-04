@@ -1,5 +1,6 @@
-import { useSearchParams, useNavigate } from "react-router-dom";
-import { useEffect, useState, useMemo } from "react";
+import { useSearchParams, useNavigate, Link } from "react-router-dom";
+import { categoryLabel } from "../utils/categoryLabel";
+import { useState, useMemo } from "react";
 import { FaShoppingBag, FaHeart } from "react-icons/fa";
 import { useShop } from "../context/ShopContext";
 
@@ -64,57 +65,70 @@ const priceByCategory = {
 };
 const getPrice = (cat) => priceByCategory[cat] ?? 44.99;
 
+// Fuzzy match helper — بيشتغل حتى لو في غلطة إملائية
+const fuzzyMatch = (query, target) => {
+  const q = query.toLowerCase().trim();
+  const t = target.toLowerCase();
+  if (!q) return true;
+  if (t.includes(q)) return true;
+  // levenshtein-style partial match
+  let qi = 0;
+  for (let ti = 0; ti < t.length && qi < q.length; ti++) {
+    if (t[ti] === q[qi]) qi++;
+  }
+  return qi / q.length >= 0.7;
+};
+
+const categoryForSearch = (searchQuery) => {
+  if (!searchQuery) return "All";
+  // أول حاول exact/includes match
+  const exact = categories.find(
+    (cat) => cat.toLowerCase() === searchQuery.toLowerCase()
+  );
+  // لو ما لقى exact، جرّب fuzzy
+  const fuzzy = !exact && categories.find(
+    (cat) => cat !== "All" && fuzzyMatch(searchQuery, cat)
+  );
+  return exact || fuzzy || "All";
+};
+
 const AllProducts = () => {
-  const [active, setActive] = useState("All");
+  const [searchParams] = useSearchParams();
+  const searchQuery = (searchParams.get("search") || "").trim();
+  const [active, setActive] = useState(() => categoryForSearch(searchQuery));
+  const [prevSearchQuery, setPrevSearchQuery] = useState(searchQuery);
   const [sortOrder, setSortOrder] = useState("default");
   const { addToCart, toggleFavorite, isFavorite, isInCart } = useShop();
-  const [searchParams] = useSearchParams();
-  const searchQuery = searchParams.get("search") || "";
   const navigate = useNavigate();
 
-  // Fuzzy match helper — بيشتغل حتى لو في غلطة إملائية
-  const fuzzyMatch = (query, target) => {
-    const q = query.toLowerCase().trim();
-    const t = target.toLowerCase();
-    if (!q) return true;
-    if (t.includes(q)) return true;
-    // levenshtein-style partial match
-    let qi = 0;
-    for (let ti = 0; ti < t.length && qi < q.length; ti++) {
-      if (t[ti] === q[qi]) qi++;
-    }
-    return qi / q.length >= 0.7;
-  };
+  // لما البحث يتغير نرجّع الفئة المناسبة، والمستخدم يقدر يغيرها بعدين
+  if (searchQuery !== prevSearchQuery) {
+    setPrevSearchQuery(searchQuery);
+    setActive(categoryForSearch(searchQuery));
+  }
 
-  useEffect(() => {
-    if (searchQuery) {
-      // أول حاول exact/includes match
-      const exact = categories.find(
-        (cat) => cat.toLowerCase() === searchQuery.toLowerCase()
-      );
-      // لو ما لقى exact، جرّب fuzzy
-      const fuzzy = !exact && categories.find(
-        (cat) => cat !== "All" && fuzzyMatch(searchQuery, cat)
-      );
-      setActive(exact || fuzzy || "All");
-    } else {
-      setActive("All");
-    }
-  }, [searchQuery]);
+  // الخطوة 1: كل المنتجات اللي بتطابق البحث، بغض النظر عن الزر المختار
+  const searchResults = useMemo(
+    () => allImages.filter((img) => searchQuery === "" || fuzzyMatch(searchQuery, img.category)),
+    [searchQuery]
+  );
 
+  // الخطوة 2: الأزرار هي الفئات الموجودة بنتائج البحث، وبدون نتائج ما في أزرار
+  const visibleCategories = useMemo(() => {
+    if (searchResults.length === 0) return [];
+    const resultCategories = new Set(searchResults.map((img) => img.category.toLowerCase()));
+    return categories.filter((cat) => cat === "All" || resultCategories.has(cat.toLowerCase()));
+  }, [searchResults]);
+
+  // الخطوة 3: من نتائج البحث منعرض الفئة المختارة ومنرتبها
   const products = useMemo(() => {
-    const filtered = allImages.filter((img) => {
-      const matchCat = active === "All" || img.category === active;
-      const matchSearch =
-        searchQuery === "" || fuzzyMatch(searchQuery, img.category);
-      return matchCat && matchSearch;
-    });
+    const filtered = searchResults.filter((img) => active === "All" || img.category === active);
     return buildProducts(filtered).sort((a, b) => {
       if (sortOrder === "high-to-low") return getPrice(b.category) - getPrice(a.category);
       if (sortOrder === "low-to-high") return getPrice(a.category) - getPrice(b.category);
       return 0;
     });
-  }, [active, searchQuery, sortOrder]);
+  }, [searchResults, active, sortOrder]);
 
   return (
     <section className="py-16 bg-white dark:bg-gray-900 min-h-screen">
@@ -143,24 +157,26 @@ const AllProducts = () => {
         )}
 
         {/* Filter */}
-        <div className="flex gap-2 overflow-x-auto pb-2 mb-6 scrollbar-hide -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap sm:justify-center">
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              onClick={() => setActive(cat)}
-              className={`flex-shrink-0 px-5 py-2 rounded-full border font-medium transition-colors duration-200 capitalize
-                ${active === cat
-                  ? "bg-black text-white border-black"
-                  : "bg-white text-gray-700 border-gray-300 hover:border-black dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700 dark:hover:border-gray-300"
-                }`}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
+        {visibleCategories.length > 0 && (
+          <div className="flex gap-2 overflow-x-auto pb-2 mb-6 scrollbar-hide -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap sm:justify-center">
+            {visibleCategories.map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setActive(cat)}
+                className={`flex-shrink-0 px-5 py-2 rounded-full border font-medium transition-colors duration-200 capitalize
+                  ${active === cat
+                    ? "bg-black text-white border-black"
+                    : "bg-white text-gray-700 border-gray-300 hover:border-black dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700 dark:hover:border-gray-300"
+                  }`}
+              >
+                {cat === "All" ? cat : categoryLabel(cat)}
+              </button>
+            ))}
+          </div>
+        )}
 
         {/* Sort */}
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
           <p className="text-sm text-gray-500 dark:text-gray-400">
             {products.length} products
           </p>
@@ -239,12 +255,9 @@ const AllProducts = () => {
                 className="rounded-lg overflow-hidden shadow-sm hover:shadow-lg transition-shadow duration-300 bg-white dark:bg-gray-800"
               >
                 <div className="relative">
-                  <img
-                    src={product.src}
-                    alt={product.category}
-                    onClick={() => navigate(`/product/${encodeURIComponent(product.id)}`)}
-                    className="w-full h-52 sm:h-64 object-cover hover:scale-105 transition-transform duration-500 cursor-pointer"
-                  />
+                  <Link to={`/product/${encodeURIComponent(product.id)}`} className="block" aria-label={`View ${categoryLabel(product.category)}`}>
+                    <img src={product.src} alt={categoryLabel(product.category)} loading="lazy" className="w-full h-52 sm:h-64 object-cover hover:scale-105 transition-transform duration-500" />
+                  </Link>
                   {/* عدد الأنواع المتاحة */}
                   {product.variants && product.variants.length > 1 && (
                     <span className="absolute bottom-2 right-2 bg-black/70 text-white text-xs px-2 py-0.5 rounded-full">
@@ -256,7 +269,7 @@ const AllProducts = () => {
                 <div className="p-3 flex items-center justify-between">
                   <div>
                     <span className="text-sm font-medium capitalize text-gray-600 dark:text-gray-300">
-                      {product.category}
+                      {categoryLabel(product.category)}
                     </span>
                     <div className="text-sm font-bold text-gray-900 dark:text-gray-100 mt-1">
                       ${price.toFixed(2)}

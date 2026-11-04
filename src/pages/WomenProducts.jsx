@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
+import { categoryLabel, shortCategoryLabel } from "../utils/categoryLabel";
 import { FaShoppingBag, FaHeart, FaVenus } from "react-icons/fa";
 import { motion } from "framer-motion";
 import { useShop } from "../context/ShopContext";
@@ -33,8 +34,7 @@ function buildProducts(images) {
   return Array.from(map.values());
 }
 
-const displayName = (cat) =>
-  cat.replace(/^w-/, "").split(" ").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+const displayName = shortCategoryLabel;
 
 const categories = ["All", ...new Set(allRawImages.map((i) => i.category))].sort(
   (a, b) => (a === "All" ? -1 : b === "All" ? 1 : a.localeCompare(b))
@@ -102,7 +102,7 @@ const WomenProducts = () => {
         </div>
 
         {/* Sort */}
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
           <p className="text-sm text-gray-400">{products.length} products</p>
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-sm text-gray-500">Sort by:</span>
@@ -134,11 +134,9 @@ const WomenProducts = () => {
                 className="rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-shadow duration-300 bg-white dark:bg-gray-800"
               >
                 <div className="relative">
-                  <img
-                    src={product.src} alt={product.category}
-                    onClick={() => navigate(`/product/${encodeURIComponent(product.id)}`)}
-                    className="w-full h-56 object-cover hover:scale-105 transition-transform duration-500 cursor-pointer"
-                  />
+                  <Link to={`/product/${encodeURIComponent(product.id)}`} className="block" aria-label={`View ${categoryLabel(product.category)}`}>
+                    <img src={product.src} alt={categoryLabel(product.category)} loading="lazy" className="w-full h-56 object-cover hover:scale-105 transition-transform duration-500" />
+                  </Link>
                   {product.variants?.length > 1 && (
                     <span className="absolute bottom-2 right-2 bg-black/70 text-white text-xs px-2 py-0.5 rounded-full">
                       {product.variants.length} photos

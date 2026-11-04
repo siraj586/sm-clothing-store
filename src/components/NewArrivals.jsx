@@ -1,21 +1,20 @@
+import { useRef } from 'react';
 import { motion } from 'framer-motion';
 import ProductCard from './ProductCard';
 import { newArrivals } from '../data';
+import { useTitleReveal } from '../hooks/useTitleReveal';
 
 const NewArrivals = () => {
+  const titleRef = useRef(null);
+  useTitleReveal(titleRef, 'letters');
+
   return (
     <section className="py-16 bg-gray-50 dark:bg-gray-800 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* Title */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-12"
-        >
-          <h2 className="text-3xl font-bold tracking-tight dark:text-gray-100">new arrivals</h2>
+        <div className="text-center mb-12">
+          <h2 ref={titleRef} className="text-3xl font-bold tracking-tight dark:text-gray-100">New Arrivals</h2>
           <motion.div
             initial={{ scaleX: 0 }}
             whileInView={{ scaleX: 1 }}
@@ -32,7 +31,7 @@ const NewArrivals = () => {
           >
             Check out our latest fashion styles designed for maximum comfort and style. Don't miss out on these fresh looks.
           </motion.p>
-        </motion.div>
+        </div>
 
         {/* Cards — alternate left/right */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">

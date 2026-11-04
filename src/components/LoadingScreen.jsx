@@ -8,7 +8,7 @@ const LoadingScreen = ({ onDone }) => {
   useEffect(() => {
     const timer = setTimeout(() => {
       setVisible(false);
-    }, 2500);
+    }, 1200);
     return () => clearTimeout(timer);
   }, []);
 
@@ -19,21 +19,19 @@ const LoadingScreen = ({ onDone }) => {
           key="loading"
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.7, ease: 'easeInOut' }}
+          transition={{ duration: 0.4, ease: 'easeInOut' }}
           className="fixed inset-0 z-[9999] bg-black flex flex-col items-center justify-center"
         >
           {/* Logo pulse */}
           <motion.div
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: [0.8, 1.05, 1] }}
-            transition={{ duration: 0.8, ease: 'easeOut' }}
+            transition={{ duration: 0.6, ease: 'easeOut' }}
           >
-            <motion.img
+            <img
               src={logo}
               alt="SM Logo"
               className="w-32 h-32 object-contain"
-              animate={{ scale: [1, 1.06, 1] }}
-              transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut', delay: 0.8 }}
             />
           </motion.div>
 
@@ -41,7 +39,7 @@ const LoadingScreen = ({ onDone }) => {
           <motion.p
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.6 }}
+            transition={{ duration: 0.4, delay: 0.2 }}
             className="mt-4 text-white text-sm font-light tracking-[0.35em] uppercase"
           >
             SM Clothing Store
@@ -53,7 +51,7 @@ const LoadingScreen = ({ onDone }) => {
               className="h-full bg-white rounded-full"
               initial={{ width: '0%' }}
               animate={{ width: '100%' }}
-              transition={{ duration: 2.2, ease: 'easeInOut' }}
+              transition={{ duration: 1.1, ease: 'easeInOut' }}
             />
           </motion.div>
         </motion.div>

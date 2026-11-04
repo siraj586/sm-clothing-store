@@ -1,6 +1,7 @@
 import { FaShoppingBag } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import { useShop } from '../context/ShopContext';
+import { categoryLabel } from '../utils/categoryLabel';
 
 const Cart = () => {
   const { cartItems, removeFromCart, updateQuantity } = useShop();
@@ -65,14 +66,14 @@ const Cart = () => {
                   {/* Thumbnail */}
                   <img
                     src={item.src}
-                    alt={item.category}
+                    alt={categoryLabel(item.category)}
                     className="w-20 h-20 sm:w-24 sm:h-24 object-cover rounded-lg flex-shrink-0"
                   />
 
                   {/* Info */}
                   <div className="flex-1 min-w-0">
                     <div className="font-semibold capitalize text-gray-900 dark:text-gray-100 text-sm truncate">
-                      {item.category}
+                      {categoryLabel(item.category)}
                     </div>
                     {item.size && (
                       <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">

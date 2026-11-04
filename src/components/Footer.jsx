@@ -1,4 +1,30 @@
+import { Link } from 'react-router-dom';
 import { FaMapMarkerAlt, FaPhone, FaEnvelope } from 'react-icons/fa';
+
+const shopLinks = [
+  { to: '/all-products', label: 'All Products' },
+  { to: '/men', label: "Men's Collection" },
+  { to: '/women', label: "Women's Collection" },
+];
+
+const accountLinks = [
+  { to: '/favorites', label: 'Favorites' },
+  { to: '/cart', label: 'Cart' },
+  { to: '/checkout', label: 'Checkout' },
+];
+
+const FooterLinks = ({ title, links }) => (
+  <div>
+    <h4 className="text-white font-semibold mb-4">{title}</h4>
+    <ul className="space-y-2 text-sm">
+      {links.map((link) => (
+        <li key={link.to}>
+          <Link to={link.to} className="hover:text-white transition">{link.label}</Link>
+        </li>
+      ))}
+    </ul>
+  </div>
+);
 
 const Footer = () => {
   return (
@@ -8,31 +34,11 @@ const Footer = () => {
           <div>
             <h3 className="text-white text-xl font-bold mb-4">SM</h3>
             <p className="text-sm">
-              Premium men's clothing brand dedicated to providing high-quality, stylish, and comfortable apparel for the modern man.
+              A demo fashion store for men and women, built as a front-end portfolio project.
             </p>
           </div>
-          <div>
-            <h4 className="text-white font-semibold mb-4">Shop</h4>
-            <ul className="space-y-2 text-sm">
-              <li><a href="#" className="hover:text-white transition">All Products</a></li>
-              <li><a href="#" className="hover:text-white transition">T-Shirts</a></li>
-              <li><a href="#" className="hover:text-white transition">Hoodies</a></li>
-              <li><a href="#" className="hover:text-white transition">Jackets</a></li>
-              <li><a href="#" className="hover:text-white transition">new arrivals</a></li>
-              <li><a href="#" className="hover:text-white transition">Sale</a></li>
-            </ul>
-          </div>
-          <div>
-            <h4 className="text-white font-semibold mb-4">Customer Service</h4>
-            <ul className="space-y-2 text-sm">
-              <li><a href="#" className="hover:text-white transition">Contact Us</a></li>
-              <li><a href="#" className="hover:text-white transition">FAQs</a></li>
-              <li><a href="#" className="hover:text-white transition">Shipping Info</a></li>
-              <li><a href="#" className="hover:text-white transition">Returns & Exchanges</a></li>
-              <li><a href="#" className="hover:text-white transition">Size Guide</a></li>
-              <li><a href="#" className="hover:text-white transition">Track Order</a></li>
-            </ul>
-          </div>
+          <FooterLinks title="Shop" links={shopLinks} />
+          <FooterLinks title="Your Bag" links={accountLinks} />
           <div>
             <h4 className="text-white font-semibold mb-4">Contact Us</h4>
             <ul className="space-y-3 text-sm">
@@ -42,22 +48,18 @@ const Footer = () => {
               </li>
               <li className="flex items-center gap-2">
                 <FaPhone />
-                <span>+961 71 590 629</span>
+                <a href="tel:+96171590629" className="hover:text-white transition">+961 71 590 629</a>
               </li>
-              <li className="flex items-center gap-2">
-                <FaEnvelope />
-                <span>sirajmassoud089@gmail.com</span>
+              <li className="flex items-center gap-2 min-w-0">
+                <FaEnvelope className="flex-shrink-0" />
+                <a href="mailto:sirajmassoud089@gmail.com" className="hover:text-white transition break-all">sirajmassoud089@gmail.com</a>
               </li>
             </ul>
           </div>
         </div>
 
-        <div className="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center text-sm">
-          <p>Designed and Developed By Siraj Masoud @ 2025. All rights reserved.</p>
-          <div className="flex gap-6 mt-4 md:mt-0">
-            <a href="#" className="hover:text-white transition">Privacy Policy</a>
-            <a href="#" className="hover:text-white transition">Terms of Service</a>
-          </div>
+        <div className="border-t border-gray-800 pt-8 text-center md:text-left text-sm">
+          <p>Designed and developed by Siraj Masoud © {new Date().getFullYear()}.</p>
         </div>
       </div>
     </footer>

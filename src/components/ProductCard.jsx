@@ -1,4 +1,4 @@
-// eslint-disable-next-line no-unused-vars
+ 
 import { motion } from 'framer-motion';
 import { FaStar } from 'react-icons/fa';
 import { Link } from 'react-router-dom';
@@ -17,6 +17,7 @@ const ProductCard = ({ product }) => {
           <img
             src={image}
             alt={title}
+            loading="lazy"
             className="w-full h-64 object-cover group-hover:scale-105 transition-transform duration-500"
           />
           {badge && (

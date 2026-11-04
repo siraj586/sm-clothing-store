@@ -96,6 +96,7 @@ export const ShopProvider = ({ children }) => {
   );
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useShop = () => {
   const ctx = useContext(ShopContext);
   if (!ctx) throw new Error('useShop must be used within ShopProvider');

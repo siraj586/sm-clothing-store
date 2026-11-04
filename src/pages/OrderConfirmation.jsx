@@ -2,6 +2,7 @@ import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { FaCheckCircle, FaBoxOpen, FaTruck, FaHome, FaEnvelope } from 'react-icons/fa';
 import { motion } from 'framer-motion';
+import { categoryLabel } from '../utils/categoryLabel';
 
 const OrderConfirmation = () => {
   const { state } = useLocation();
@@ -51,7 +52,7 @@ const OrderConfirmation = () => {
             Thank you, {form.firstName}! 🎉
           </h1>
           <p className="text-gray-500 dark:text-gray-400 mb-3">
-            Your order has been placed successfully.
+            Your demo order was placed. Nothing was charged and nothing will ship.
           </p>
           <div className="inline-block bg-gray-100 dark:bg-gray-800 rounded-full px-5 py-2">
             <span className="text-xs text-gray-500 dark:text-gray-400 font-medium">Order #</span>
@@ -76,7 +77,7 @@ const OrderConfirmation = () => {
             <div className="absolute top-5 left-[10%] right-[10%] h-0.5 bg-gray-200 dark:bg-gray-700 z-0" />
             <div className="absolute top-5 left-[10%] w-[5%] h-0.5 bg-green-500 z-0" />
 
-            {steps.map((step, i) => {
+            {steps.map((step) => {
               const Icon = step.icon;
               return (
                 <div key={step.label} className="flex flex-col items-center z-10 flex-1">
@@ -117,12 +118,12 @@ const OrderConfirmation = () => {
                 <div key={item.id} className="flex items-center gap-4">
                   <img
                     src={item.src}
-                    alt={item.category}
+                    alt={categoryLabel(item.category)}
                     className="w-14 h-14 rounded-lg object-cover bg-gray-100 dark:bg-gray-800 flex-shrink-0"
                   />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-gray-900 dark:text-gray-100 capitalize truncate">
-                      {item.category}
+                      {categoryLabel(item.category)}
                     </p>
                     <p className="text-xs text-gray-400 dark:text-gray-500">
                       {item.size && `Size: ${item.size} · `}Qty: {item.quantity}
@@ -149,7 +150,7 @@ const OrderConfirmation = () => {
                 </div>
               )}
               <div className="flex justify-between font-bold text-gray-900 dark:text-gray-100 text-base pt-2 border-t border-gray-100 dark:border-gray-800">
-                <span>Total Paid</span><span>${total.toFixed(2)}</span>
+                <span>Total</span><span>${total.toFixed(2)}</span>
               </div>
             </div>
           </motion.div>

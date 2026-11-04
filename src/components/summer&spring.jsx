@@ -1,5 +1,7 @@
+import { useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import { gsap, MOTION_OK, ScrollTrigger, useGSAP } from '../lib/gsap';
 
 import imgTshirt from '../assets/all products/summer/tshirt-black.jpg';
 import imgShorts from '../assets/all products/summer/ripped-jeans.webp';
@@ -9,12 +11,12 @@ import imgBeigeLinen from '../assets/all products/summer/shirt-beige-linen.jpg';
 import imgJeans from '../assets/all products/summer/denim-shorts.webp';
 
 const items = [
-  { img: imgNavyLinen, label: 'Linen Shirt', tag: 'BESTSELLER', span: 'row-span-2' },
-  { img: imgTshirt, label: 'Classic Tee', tag: 'NEW', span: '' },
-  { img: imgShorts, label: 'Denim Shorts', tag: 'SUMMER', span: '' },
-  { img: imgBlueLinen, label: 'Blue Linen', tag: 'NEW', span: '' },
-  { img: imgBeigeLinen, label: 'Beige Linen', tag: 'SUMMER', span: '' },
-  { img: imgJeans, label: 'Ripped Jeans', tag: 'TRENDING', span: '' },
+  { img: imgNavyLinen, label: 'Linen Shirt', tag: 'BESTSELLER', wide: true },
+  { img: imgTshirt, label: 'Classic Tee', tag: 'NEW' },
+  { img: imgShorts, label: 'Denim Shorts', tag: 'SUMMER' },
+  { img: imgBlueLinen, label: 'Blue Linen', tag: 'NEW', wide: true },
+  { img: imgBeigeLinen, label: 'Beige Linen', tag: 'SUMMER' },
+  { img: imgJeans, label: 'Ripped Jeans', tag: 'TRENDING' },
 ];
 
 const tagColors = {
@@ -24,35 +26,100 @@ const tagColors = {
   TRENDING: 'bg-rose-500 text-white',
 };
 
+// التثبيت بس على الشاشات الكبيرة، والباقي بيضل تمرير عادي باللمس
+const PIN_GALLERY = `(min-width: 768px) and (min-height: 640px) and ${MOTION_OK}`;
+
 const SummerSpring = () => {
+  const sectionRef = useRef(null);
+  const scrollerRef = useRef(null);
+  const trackRef = useRef(null);
+  const pinRef = useRef(null);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      mm.add(MOTION_OK, () => {
+        const reveal = {
+          ease: 'none',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top 85%',
+            end: 'top 35%',
+            scrub: 0.6,
+          },
+        };
+        gsap.from('[data-title="spring"]', { xPercent: -30, opacity: 0, ...reveal });
+        gsap.from('[data-title="summer"]', { xPercent: 30, opacity: 0, ...reveal });
+        gsap.from('[data-title="intro"]', { y: 24, opacity: 0, ...reveal });
+      });
+
+      mm.add(PIN_GALLERY, () => {
+        const distance = () => trackRef.current.offsetWidth - document.documentElement.clientWidth;
+        const navHeight = () => document.querySelector('nav')?.offsetHeight ?? 0;
+
+        gsap.set(scrollerRef.current, { overflowX: 'hidden', scrollSnapType: 'none' });
+
+        const tween = gsap.to(trackRef.current, {
+          x: () => -distance(),
+          ease: 'none',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: () => `top ${navHeight()}px`,
+            end: () => `+=${distance()}`,
+            pin: true,
+            scrub: 0.8,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+          },
+        });
+        pinRef.current = { tween, distance };
+
+        return () => {
+          pinRef.current = null;
+        };
+      });
+
+      return () => mm.revert();
+    },
+    { scope: sectionRef }
+  );
+
+  // مستخدم الكيبورد: لما يوصل لكرت خارج الشاشة منمشي السكرول لعنده
+  const showFocusedCard = (e) => {
+    const pin = pinRef.current;
+    if (!pin || !e.currentTarget.matches(':focus-visible')) return;
+    const { start, end } = pin.tween.scrollTrigger;
+    const progress = gsap.utils.clamp(0, 1, e.currentTarget.offsetLeft / pin.distance());
+    scrollerRef.current.scrollLeft = 0;
+    window.scrollTo({ top: start + (end - start) * progress, behavior: 'instant' });
+    ScrollTrigger.update();
+  };
+
   return (
-    <section className="
-      bg-zinc-100 dark:bg-zinc-950
-      text-gray-900 dark:text-white
-      py-20 overflow-hidden transition-colors duration-300
-    ">
+    <section
+      ref={sectionRef}
+      className="
+        bg-zinc-100 dark:bg-zinc-950
+        text-gray-900 dark:text-white
+        py-16 md:py-10 overflow-hidden transition-colors duration-300
+      "
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="mb-14 flex flex-col md:flex-row md:items-end md:justify-between gap-6"
-        >
+        <div className="mb-8 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
           <div>
             <p className="text-xs font-semibold tracking-[0.4em] text-zinc-400 dark:text-zinc-500 uppercase mb-3">
-              Limited Drop · 2025
+              Limited Drop · 2026
             </p>
             <h2 className="text-5xl md:text-6xl font-black tracking-tight leading-none text-gray-900 dark:text-white">
-              SPRING /
-              <br />
-              <span className="text-zinc-400 dark:text-zinc-500">SUMMER</span>
+              <span data-title="spring" className="block">SPRING /</span>
+              <span data-title="summer" className="block text-zinc-400 dark:text-zinc-500">SUMMER</span>
             </h2>
           </div>
 
-          <div className="md:text-right max-w-sm">
+          <div data-title="intro" className="md:text-right max-w-sm">
             <p className="text-zinc-500 dark:text-zinc-400 text-sm leading-relaxed mb-5">
               Fresh colors, lightweight fabrics and modern silhouettes — built for the warm season ahead.
             </p>
@@ -70,26 +137,37 @@ const SummerSpring = () => {
               Shop the Collection <span>→</span>
             </Link>
           </div>
-        </motion.div>
+        </div>
 
         {/* Divider */}
-        <div className="w-full h-px bg-zinc-200 dark:bg-zinc-800 mb-10" />
+        <div className="w-full h-px bg-zinc-200 dark:bg-zinc-800 mb-6" />
+      </div>
 
-        {/* Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 auto-rows-[280px] md:auto-rows-[320px]">
-          {items.map((item, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-40px' }}
-              transition={{ duration: 0.5, delay: i * 0.08, ease: 'easeOut' }}
-              className={`relative overflow-hidden group cursor-pointer rounded-xl ${item.span}`}
+      {/* Gallery */}
+      <div ref={scrollerRef} className="overflow-x-auto snap-x snap-mandatory scrollbar-hide">
+        <div
+          ref={trackRef}
+          data-gallery-track
+          className="flex w-max gap-3 px-4 sm:px-6 lg:px-8 xl:px-[max(2rem,calc((100vw-80rem)/2+2rem))]"
+        >
+          {items.map((item) => (
+            <Link
+              key={item.label}
+              to="/all-products"
+              onFocus={showFocusedCard}
+              aria-label={`${item.label}, shop the collection`}
+              className={`
+                relative block flex-shrink-0 overflow-hidden group rounded-xl snap-center
+                w-[72vw] h-80
+                ${item.wide ? 'md:w-[34rem]' : 'md:w-[24rem]'}
+                md:h-[calc(100vh-28rem)] md:min-h-[16rem] md:max-h-[38rem]
+              `}
             >
               {/* Image */}
               <img
                 src={item.img}
-                alt={item.label}
+                alt=""
+                loading="lazy"
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
               />
 
@@ -101,32 +179,31 @@ const SummerSpring = () => {
                 {item.tag}
               </span>
 
-              {/* Label on hover */}
-              <div className="absolute bottom-0 left-0 right-0 p-4 translate-y-2 group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-300">
+              {/* Label: دايمًا ظاهر على الموبايل، وعند المرور على الديسكتوب */}
+              <div className="absolute bottom-0 left-0 right-0 p-4 md:translate-y-2 md:group-hover:translate-y-0 md:opacity-0 md:group-hover:opacity-100 md:group-focus-visible:opacity-100 transition-all duration-300">
                 <p className="text-white font-bold text-sm tracking-wide">{item.label}</p>
-                <p className="text-zinc-300 text-xs mt-0.5">Summer 2025</p>
+                <p className="text-zinc-200 text-xs mt-0.5">Summer 2026</p>
               </div>
-            </motion.div>
+            </Link>
           ))}
         </div>
-
-        {/* Bottom strip */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.4 }}
-          className="mt-10 flex flex-wrap items-center justify-center gap-6 text-xs font-semibold tracking-widest text-zinc-400 dark:text-zinc-500 uppercase"
-        >
-          {['Free Shipping over $50', 'New Drops Weekly', 'Easy Returns'].map((t, i) => (
-            <span key={i} className="flex items-center gap-2">
-              <span className="w-1 h-1 rounded-full bg-zinc-300 dark:bg-zinc-600 inline-block" />
-              {t}
-            </span>
-          ))}
-        </motion.div>
-
       </div>
+
+      {/* Bottom strip */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 1 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.6, delay: 0.2 }}
+        className="mt-8 px-4 flex flex-wrap items-center justify-center gap-6 text-xs font-semibold tracking-widest text-zinc-400 dark:text-zinc-500 uppercase"
+      >
+        {['Free Shipping over $50', 'New Drops Weekly', 'Easy Returns'].map((t) => (
+          <span key={t} className="flex items-center gap-2">
+            <span className="w-1 h-1 rounded-full bg-zinc-300 dark:bg-zinc-600 inline-block" />
+            {t}
+          </span>
+        ))}
+      </motion.div>
     </section>
   );
 };

@@ -2,6 +2,11 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useShop } from "../context/ShopContext";
 import { FaCheck, FaLock } from "react-icons/fa";
+import { calculateTotals, validateStep } from "../utils/checkout";
+import { categoryLabel } from "../utils/categoryLabel";
+
+const FieldError = ({ message }) =>
+  message ? <p className="mt-1 text-xs text-red-500">{message}</p> : null;
 
 const steps = ["Personal Info", "Shipping", "Payment", "Review"];
 
@@ -11,6 +16,7 @@ const Checkout = () => {
   const { cartItems, removeFromCart } = useShop();
   const navigate = useNavigate();
   const [currentStep, setCurrentStep] = useState(0);
+  const [errors, setErrors] = useState({});
 
   const [form, setForm] = useState({
     firstName: "",
@@ -31,16 +37,12 @@ const Checkout = () => {
     discountError: "",
   });
 
-  const subtotal = cartItems.reduce(
-    (sum, item) => sum + item.price * item.quantity,
-    0,
-  );
-  const shipping = subtotal > 50 ? 0 : 9.99;
-  const discountAmount = (subtotal * form.appliedDiscount) / 100;
-  const total = subtotal - discountAmount + shipping;
+  const { subtotal, shipping, discountAmount, total } = calculateTotals(cartItems, form.appliedDiscount);
 
-  const update = (field, value) =>
+  const update = (field, value) => {
     setForm((prev) => ({ ...prev, [field]: value }));
+    setErrors((prev) => ({ ...prev, [field]: undefined }));
+  };
 
   const applyDiscount = () => {
     const code = form.discountCode.trim().toUpperCase();
@@ -54,6 +56,9 @@ const Checkout = () => {
   };
 
   const handleNext = () => {
+    const stepErrors = validateStep(currentStep, form);
+    setErrors(stepErrors);
+    if (Object.keys(stepErrors).length > 0) return;
     if (currentStep < steps.length - 1) setCurrentStep((s) => s + 1);
   };
 
@@ -62,8 +67,10 @@ const Checkout = () => {
   };
 
   const handlePlaceOrder = () => {
+    // بنبعت بيانات الشحن بس: الـ state بيتحفظ في history المتصفح، فبيانات البطاقة ما لازم توصله
+    const { firstName, lastName, email, address, city, country, zip } = form;
     const orderData = {
-      form,
+      form: { firstName, lastName, email, address, city, country, zip },
       cartItems: [...cartItems],
       total,
       subtotal,
@@ -94,6 +101,7 @@ const Checkout = () => {
 
   const inputClass =
     "w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm outline-none focus:border-black dark:focus:border-gray-300 transition-colors";
+  const errorInputClass = `${inputClass} !border-red-500`;
   const labelClass =
     "block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1";
 
@@ -132,7 +140,7 @@ const Checkout = () => {
               </div>
               {index < steps.length - 1 && (
                 <div
-                  className={`w-16 sm:w-24 h-0.5 mx-2 mb-4 transition-colors ${
+                  className={`w-8 sm:w-24 h-0.5 mx-1 sm:mx-2 mb-4 transition-colors ${
                     index < currentStep
                       ? "bg-black dark:bg-white"
                       : "bg-gray-200 dark:bg-gray-700"
@@ -156,25 +164,29 @@ const Checkout = () => {
                   </h2>
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div>
-                      <label className={labelClass}>First Name</label>
-                      <input className={inputClass} placeholder="John"
+                      <label htmlFor="checkout-firstName" className={labelClass}>First Name</label>
+                      <input id="checkout-firstName" aria-invalid={Boolean(errors.firstName)} className={errors.firstName ? errorInputClass : inputClass} placeholder="John"
                         value={form.firstName} onChange={(e) => update("firstName", e.target.value)} />
+                      <FieldError message={errors.firstName} />
                     </div>
                     <div>
-                      <label className={labelClass}>Last Name</label>
-                      <input className={inputClass} placeholder="Doe"
+                      <label htmlFor="checkout-lastName" className={labelClass}>Last Name</label>
+                      <input id="checkout-lastName" aria-invalid={Boolean(errors.lastName)} className={errors.lastName ? errorInputClass : inputClass} placeholder="Doe"
                         value={form.lastName} onChange={(e) => update("lastName", e.target.value)} />
+                      <FieldError message={errors.lastName} />
                     </div>
                   </div>
                   <div>
-                    <label className={labelClass}>Email</label>
-                    <input className={inputClass} type="email" placeholder="john@example.com"
+                    <label htmlFor="checkout-email" className={labelClass}>Email</label>
+                    <input id="checkout-email" aria-invalid={Boolean(errors.email)} className={errors.email ? errorInputClass : inputClass} type="email" placeholder="john@example.com"
                       value={form.email} onChange={(e) => update("email", e.target.value)} />
+                    <FieldError message={errors.email} />
                   </div>
                   <div>
-                    <label className={labelClass}>Phone</label>
-                    <input className={inputClass} type="tel" placeholder="+1 555 000 0000"
+                    <label htmlFor="checkout-phone" className={labelClass}>Phone</label>
+                    <input id="checkout-phone" aria-invalid={Boolean(errors.phone)} className={errors.phone ? errorInputClass : inputClass} type="tel" placeholder="+1 555 000 0000"
                       value={form.phone} onChange={(e) => update("phone", e.target.value)} />
+                    <FieldError message={errors.phone} />
                   </div>
                 </div>
               )}
@@ -186,26 +198,30 @@ const Checkout = () => {
                     Shipping Address
                   </h2>
                   <div>
-                    <label className={labelClass}>Street Address</label>
-                    <input className={inputClass} placeholder="123 Fashion Street"
+                    <label htmlFor="checkout-address" className={labelClass}>Street Address</label>
+                    <input id="checkout-address" aria-invalid={Boolean(errors.address)} className={errors.address ? errorInputClass : inputClass} placeholder="123 Fashion Street"
                       value={form.address} onChange={(e) => update("address", e.target.value)} />
+                    <FieldError message={errors.address} />
                   </div>
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div>
-                      <label className={labelClass}>City</label>
-                      <input className={inputClass} placeholder="New York"
+                      <label htmlFor="checkout-city" className={labelClass}>City</label>
+                      <input id="checkout-city" aria-invalid={Boolean(errors.city)} className={errors.city ? errorInputClass : inputClass} placeholder="New York"
                         value={form.city} onChange={(e) => update("city", e.target.value)} />
+                      <FieldError message={errors.city} />
                     </div>
                     <div>
-                      <label className={labelClass}>ZIP Code</label>
-                      <input className={inputClass} placeholder="10001"
+                      <label htmlFor="checkout-zip" className={labelClass}>ZIP Code</label>
+                      <input id="checkout-zip" aria-invalid={Boolean(errors.zip)} className={errors.zip ? errorInputClass : inputClass} placeholder="10001"
                         value={form.zip} onChange={(e) => update("zip", e.target.value)} />
+                      <FieldError message={errors.zip} />
                     </div>
                   </div>
                   <div>
-                    <label className={labelClass}>Country</label>
-                    <input className={inputClass} placeholder="United States"
+                    <label htmlFor="checkout-country" className={labelClass}>Country</label>
+                    <input id="checkout-country" aria-invalid={Boolean(errors.country)} className={errors.country ? errorInputClass : inputClass} placeholder="United States"
                       value={form.country} onChange={(e) => update("country", e.target.value)} />
+                    <FieldError message={errors.country} />
                   </div>
                 </div>
               )}
@@ -233,28 +249,35 @@ const Checkout = () => {
 
                   {form.paymentMethod === "card" && (
                     <div className="space-y-4">
+                      <p className="rounded-lg bg-gray-100 dark:bg-gray-700 px-4 py-3 text-xs text-gray-600 dark:text-gray-300">
+                        Demo checkout: nothing is charged. Please don't enter a real card. Try 4242 4242 4242 4242, 12/30, 123.
+                      </p>
                       <div>
-                        <label className={labelClass}>Card Number</label>
-                        <input className={inputClass} placeholder="1234 5678 9012 3456"
+                        <label htmlFor="checkout-cardNumber" className={labelClass}>Card Number</label>
+                        <input id="checkout-cardNumber" aria-invalid={Boolean(errors.cardNumber)} className={errors.cardNumber ? errorInputClass : inputClass} placeholder="1234 5678 9012 3456"
                           maxLength={19} value={form.cardNumber}
                           onChange={(e) => update("cardNumber", e.target.value)} />
+                        <FieldError message={errors.cardNumber} />
                       </div>
                       <div>
-                        <label className={labelClass}>Cardholder Name</label>
-                        <input className={inputClass} placeholder="John Doe"
+                        <label htmlFor="checkout-cardName" className={labelClass}>Cardholder Name</label>
+                        <input id="checkout-cardName" aria-invalid={Boolean(errors.cardName)} className={errors.cardName ? errorInputClass : inputClass} placeholder="John Doe"
                           value={form.cardName} onChange={(e) => update("cardName", e.target.value)} />
+                        <FieldError message={errors.cardName} />
                       </div>
                       <div className="grid grid-cols-2 gap-4">
                         <div>
-                          <label className={labelClass}>Expiry Date</label>
-                          <input className={inputClass} placeholder="MM/YY" maxLength={5}
+                          <label htmlFor="checkout-cardExpiry" className={labelClass}>Expiry Date</label>
+                          <input id="checkout-cardExpiry" aria-invalid={Boolean(errors.cardExpiry)} className={errors.cardExpiry ? errorInputClass : inputClass} placeholder="MM/YY" maxLength={5}
                             value={form.cardExpiry} onChange={(e) => update("cardExpiry", e.target.value)} />
+                          <FieldError message={errors.cardExpiry} />
                         </div>
                         <div>
-                          <label className={labelClass}>CVV</label>
-                          <input className={inputClass} placeholder="123" maxLength={3}
+                          <label htmlFor="checkout-cardCVV" className={labelClass}>CVV</label>
+                          <input id="checkout-cardCVV" aria-invalid={Boolean(errors.cardCVV)} className={errors.cardCVV ? errorInputClass : inputClass} placeholder="123" maxLength={3}
                             type="password" value={form.cardCVV}
                             onChange={(e) => update("cardCVV", e.target.value)} />
+                          <FieldError message={errors.cardCVV} />
                         </div>
                       </div>
                     </div>
@@ -298,11 +321,11 @@ const Checkout = () => {
                   <div className="space-y-3 mb-6">
                     {cartItems.map((item) => (
                       <div key={item.id} className="flex items-center gap-4">
-                        <img src={item.src} alt={item.category}
+                        <img src={item.src} alt={categoryLabel(item.category)}
                           className="w-16 h-16 object-cover rounded-lg" />
                         <div className="flex-1">
                           <p className="font-medium capitalize text-gray-900 dark:text-gray-100">
-                            {item.category}
+                            {categoryLabel(item.category)}
                           </p>
                           <p className="text-sm text-gray-500 dark:text-gray-400">
                             Qty: {item.quantity}
@@ -376,7 +399,7 @@ const Checkout = () => {
                   <div key={item.id} className="flex justify-between text-sm">
                     <div>
                       <span className="text-gray-600 dark:text-gray-400 capitalize">
-                        {item.category} × {item.quantity}
+                        {categoryLabel(item.category)} × {item.quantity}
                       </span>
                       {/* ✅ Size بالـ Order Summary */}
                       {item.size && (

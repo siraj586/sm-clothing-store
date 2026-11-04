@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
+import { categoryLabel } from "../utils/categoryLabel";
 import { FaShoppingBag, FaHeart, FaMars } from "react-icons/fa";
 import { motion } from "framer-motion";
 import { useShop } from "../context/ShopContext";
@@ -96,9 +97,9 @@ const MenProducts = () => {
         </div>
 
         {/* Sort */}
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
           <p className="text-sm text-gray-400">{products.length} products</p>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <span className="text-sm text-gray-500">Sort by:</span>
             {[
               { key: "default", label: "Default" },
@@ -128,11 +129,9 @@ const MenProducts = () => {
                 className="rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-shadow duration-300 bg-white dark:bg-gray-800"
               >
                 <div className="relative">
-                  <img
-                    src={product.src} alt={product.category}
-                    onClick={() => navigate(`/product/${encodeURIComponent(product.id)}`)}
-                    className="w-full h-56 object-cover hover:scale-105 transition-transform duration-500 cursor-pointer"
-                  />
+                  <Link to={`/product/${encodeURIComponent(product.id)}`} className="block" aria-label={`View ${categoryLabel(product.category)}`}>
+                    <img src={product.src} alt={categoryLabel(product.category)} loading="lazy" className="w-full h-56 object-cover hover:scale-105 transition-transform duration-500" />
+                  </Link>
                   {product.variants?.length > 1 && (
                     <span className="absolute bottom-2 right-2 bg-black/70 text-white text-xs px-2 py-0.5 rounded-full">
                       {product.variants.length} photos
@@ -141,7 +140,7 @@ const MenProducts = () => {
                 </div>
                 <div className="p-3 flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium capitalize text-gray-600 dark:text-gray-300">{product.category}</p>
+                    <p className="text-sm font-medium capitalize text-gray-600 dark:text-gray-300">{categoryLabel(product.category)}</p>
                     <p className="text-sm font-bold text-gray-900 dark:text-gray-100 mt-0.5">${price.toFixed(2)}</p>
                   </div>
                   <div className="flex gap-2">

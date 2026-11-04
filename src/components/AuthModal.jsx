@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
-// eslint-disable-next-line no-unused-vars
+ 
 import { motion, AnimatePresence } from 'framer-motion';
 import { FaTimes, FaGoogle, FaEye, FaEyeSlash } from 'react-icons/fa';
 import { useAuth } from '../context/AuthContext';
@@ -42,7 +42,7 @@ const AuthModal = ({ isOpen, onClose }) => {
 
   const handleForgot = () => {
     if (!form.email) return setError('Please enter your email');
-    setSuccess(`Reset link sent to ${form.email}`);
+    setSuccess('Demo only: no email is sent, so just sign in with any password.');
   };
 
   const handleGoogleLogin = () => {
@@ -97,7 +97,7 @@ const AuthModal = ({ isOpen, onClose }) => {
               <button
                 type="button"
                 onClick={onClose}
-                className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors"
+                aria-label="Close" className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors"
               >
                 <FaTimes size={18} />
               </button>
@@ -109,6 +109,9 @@ const AuthModal = ({ isOpen, onClose }) => {
                   {mode === 'login' && 'Welcome back!'}
                   {mode === 'register' && 'Create your account'}
                   {mode === 'forgot' && 'Reset your password'}
+                </p>
+                <p className="text-xs text-gray-400 dark:text-gray-500 mt-2">
+                  Demo sign-in: any email and password work. Please don't use a real password.
                 </p>
               </div>
 

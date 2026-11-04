@@ -2,6 +2,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useState, useMemo } from 'react';
 import { FaShoppingBag, FaHeart, FaArrowLeft, FaSearchPlus, FaTimes } from 'react-icons/fa';
 import { useShop } from '../context/ShopContext';
+import { categoryLabel, shortCategoryLabel } from '../utils/categoryLabel';
 
 // ======= تحميل كل الصور =======
 const webpModules = import.meta.glob('../assets/all products/**/*.webp', { eager: true });
@@ -79,7 +80,6 @@ const ProductDetail = () => {
   const navigate = useNavigate();
   const { addToCart, toggleFavorite, isFavorite, isInCart } = useShop();
   const [selectedSize, setSelectedSize] = useState(null);
-  const [selectedTypeIndex, setSelectedTypeIndex] = useState(0);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [zoomOpen, setZoomOpen] = useState(false);
 
@@ -108,7 +108,7 @@ const ProductDetail = () => {
     return idx >= 0 ? idx : 0;
   }, [clickedImage, typeGroups]);
 
-  // نستخدم initialTypeIndex كقيمة ابتدائية للـ selectedTypeIndex
+  // نستخدم initialTypeIndex كقيمة ابتدائية للـ typeIndex
   const [typeIndex, setTypeIndex] = useState(() => initialTypeIndex);
 
   const currentGroup = typeGroups[typeIndex] ?? typeGroups[0];
@@ -153,11 +153,7 @@ const ProductDetail = () => {
   };
 
   // عنوان المنتج: نحوّل "w-jeans" → "Jeans" و "tank top" → "Tank Top"
-  const productTitle = category
-    .replace(/^w-/, '')
-    .split(' ')
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(' ');
+  const productTitle = shortCategoryLabel(category);
 
   return (
     <section className="min-h-screen bg-white dark:bg-gray-900 py-12">
@@ -291,7 +287,7 @@ const ProductDetail = () => {
           <div className="flex flex-col gap-6">
             <div>
               <span className="text-xs font-semibold uppercase tracking-widest text-gray-400 dark:text-gray-500">
-                {category}
+                {categoryLabel(category)}
               </span>
               <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100 mt-1">
                 {productTitle}

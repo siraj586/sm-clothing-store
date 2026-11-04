@@ -1,5 +1,7 @@
+import { useRef } from 'react';
 import { motion } from 'framer-motion';
 import { FaStar } from 'react-icons/fa';
+import { useTitleReveal } from '../hooks/useTitleReveal';
 
 const testimonials = [
   {
@@ -26,18 +28,16 @@ const testimonials = [
 ];
 
 const Testimonials = () => {
+  const titleRef = useRef(null);
+  useTitleReveal(titleRef, 'drift');
+
   return (
-    <section className="py-20 bg-white dark:bg-gray-900">
+    <section className="py-20 bg-white dark:bg-gray-900 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="text-center mb-12"
-        >
-          <h2 className="text-3xl font-bold tracking-tight dark:text-gray-100">What Our Customers Say</h2>
+        <div className="text-center mb-12">
+          <h2 ref={titleRef} className="text-3xl font-bold tracking-tight dark:text-gray-100">What Our Customers Say</h2>
           <p className="text-gray-600 dark:text-gray-400 mt-2">Based on 10,000+ reviews</p>
-        </motion.div>
+        </div>
 
         <div className="grid md:grid-cols-3 gap-8">
           {testimonials.map((testimonial, index) => (

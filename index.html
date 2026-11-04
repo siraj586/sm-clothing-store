@@ -3,12 +3,22 @@
 
 <head>
   <meta charset="UTF-8" />
-  <link rel="icon" type="image/x-icon" href="./public/logo-icon-light-transparent.png" />
+  <link rel="icon" type="image/png" href="/logo-icon-light-transparent.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SM Clothing | Men's Fashion</title>
+  <title>SM Clothing | Men's &amp; Women's Fashion</title>
+  <meta name="description" content="SM Clothing is a demo fashion store for men and women, built with React as a front-end portfolio project." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="SM Clothing | Men's &amp; Women's Fashion" />
+  <meta property="og:description" content="A demo fashion store with filters, search, favorites, a cart and a multi-step checkout, built with React." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    // نطبّق الوضع الداكن قبل ما تنرسم الصفحة حتى ما يصير وميض أبيض
+    try {
+      if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+    } catch { /* التخزين محظور، فبنضل على الوضع الفاتح */ }
+  </script>
 </head>
 
 <body>
