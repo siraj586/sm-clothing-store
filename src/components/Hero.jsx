@@ -124,7 +124,7 @@ const Hero = ({ ready = true }) => {
             </motion.h1>
 
             {/* Sale tag */}
-            <motion.div variants={itemVariants} className="inline-block bg-accent text-black px-5 py-2 text-sm font-bold mb-4 rounded-sm">
+            <motion.div variants={itemVariants} className="inline-block bg-black dark:bg-white text-white dark:text-black px-5 py-2 text-sm font-bold mb-4 rounded-sm">
               SALE UP TO 30% OFF
             </motion.div>
 
@@ -137,7 +137,7 @@ const Hero = ({ ready = true }) => {
             <motion.div variants={itemVariants} className="flex flex-col sm:flex-row gap-3 justify-center md:justify-start mb-8">
               <Link
                 to="/all-products"
-                className="whitespace-nowrap inline-flex items-center justify-center bg-black dark:bg-white text-white dark:text-black px-8 py-3 rounded-full font-semibold hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors duration-300"
+                className="whitespace-nowrap inline-flex items-center justify-center bg-accent text-black px-8 py-3 rounded-full font-semibold hover:bg-accent-light transition-colors duration-300"
               >
                 Shop Now
               </Link>

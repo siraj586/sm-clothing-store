@@ -3,27 +3,30 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { gsap, MOTION_OK, ScrollTrigger, useGSAP } from '../lib/gsap';
 
-import imgTshirt from '../assets/all products/summer/tshirt-black.jpg';
-import imgShorts from '../assets/all products/summer/ripped-jeans.webp';
-import imgNavyLinen from '../assets/all products/summer/shirt-navy-linen.jpg';
-import imgBlueLinen from '../assets/all products/summer/shirt-blue-linen.jpg';
-import imgBeigeLinen from '../assets/all products/summer/shirt-beige-linen.jpg';
-import imgJeans from '../assets/all products/summer/denim-shorts.webp';
+import { allImages } from '../utils/catalog';
 
-const items = [
-  { img: imgNavyLinen, label: 'Linen Shirt', tag: 'BESTSELLER', wide: true },
-  { img: imgTshirt, label: 'Classic Tee', tag: 'NEW' },
-  { img: imgShorts, label: 'Denim Shorts', tag: 'SUMMER' },
-  { img: imgBlueLinen, label: 'Blue Linen', tag: 'NEW', wide: true },
-  { img: imgBeigeLinen, label: 'Beige Linen', tag: 'SUMMER' },
-  { img: imgJeans, label: 'Ripped Jeans', tag: 'TRENDING' },
+const CATALOG = '../assets/all products';
+
+// كل كرت بيدلّ على منتج حقيقي بالكتالوج، فالكبسة بتاخد عصفحة المنتج نفسو
+const looks = [
+  { id: `${CATALOG}/men/shirt/type 1/shirt-navy-linen.jpg`, tag: 'BESTSELLER', wide: true },
+  { id: `${CATALOG}/men/t-shirt/type 1/tshirt-black.jpg`, tag: 'NEW' },
+  { id: `${CATALOG}/women/w-shortes/denim-shorts.webp`, tag: 'SUMMER' },
+  { id: `${CATALOG}/men/shirt/type 2/shirt-blue-linen.jpg`, tag: 'NEW', wide: true },
+  { id: `${CATALOG}/men/shirt/type 3/shirt-beige-linen.jpg`, tag: 'SUMMER' },
+  { id: `${CATALOG}/women/w-jeans/ripped-jeans.webp`, tag: 'TRENDING' },
 ];
 
+const items = looks
+  .map((look) => ({ ...look, product: allImages.find((img) => img.id === look.id) }))
+  .filter((item) => item.product);
+
+// كاميل للتاغ المهم، والباقي كحلي/أبيض متل باقي الموقع
 const tagColors = {
-  BESTSELLER: 'bg-amber-400 text-black',
+  BESTSELLER: 'bg-accent text-black',
   NEW: 'bg-white text-black',
-  SUMMER: 'bg-sky-400 text-white',
-  TRENDING: 'bg-rose-500 text-white',
+  SUMMER: 'bg-black text-white',
+  TRENDING: 'bg-black text-white',
 };
 
 // التثبيت بس على الشاشات الكبيرة، والباقي بيضل تمرير عادي باللمس
@@ -150,22 +153,22 @@ const SummerSpring = () => {
           data-gallery-track
           className="flex w-max gap-3 px-4 sm:px-6 lg:px-8 xl:px-[max(2rem,calc((100vw-80rem)/2+2rem))]"
         >
-          {items.map((item) => (
+          {items.map(({ product, tag, wide }) => (
             <Link
-              key={item.label}
-              to="/all-products"
+              key={product.id}
+              to={`/product/${encodeURIComponent(product.id)}`}
               onFocus={showFocusedCard}
-              aria-label={`${item.label}, shop the collection`}
+              aria-label={`${product.name}, $${product.price}`}
               className={`
                 relative block flex-shrink-0 overflow-hidden group rounded-xl snap-center
                 w-[72vw] h-80
-                ${item.wide ? 'md:w-[34rem]' : 'md:w-[24rem]'}
+                ${wide ? 'md:w-[34rem]' : 'md:w-[24rem]'}
                 md:h-[calc(100vh-28rem)] md:min-h-[16rem] md:max-h-[38rem]
               `}
             >
               {/* Image */}
               <img
-                src={item.img}
+                src={product.src}
                 alt=""
                 loading="lazy"
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
@@ -175,14 +178,14 @@ const SummerSpring = () => {
               <div className="absolute inset-0 bg-black/10 dark:bg-black/20 group-hover:bg-black/40 transition-all duration-300" />
 
               {/* Tag */}
-              <span className={`absolute top-3 left-3 text-[10px] font-black tracking-widest px-2.5 py-1 rounded-full ${tagColors[item.tag]}`}>
-                {item.tag}
+              <span className={`absolute top-3 left-3 text-[10px] font-black tracking-widest px-2.5 py-1 rounded-full ${tagColors[tag]}`}>
+                {tag}
               </span>
 
               {/* Label: دايمًا ظاهر على الموبايل، وعند المرور على الديسكتوب */}
               <div className="absolute bottom-0 left-0 right-0 p-4 md:translate-y-2 md:group-hover:translate-y-0 md:opacity-0 md:group-hover:opacity-100 md:group-focus-visible:opacity-100 transition-all duration-300">
-                <p className="text-white font-bold text-sm tracking-wide">{item.label}</p>
-                <p className="text-gray-200 text-xs mt-0.5">Summer 2026</p>
+                <p className="text-white font-bold text-sm tracking-wide">{product.name}</p>
+                <p className="text-gray-200 text-xs mt-0.5">${product.price}</p>
               </div>
             </Link>
           ))}

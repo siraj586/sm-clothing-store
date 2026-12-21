@@ -1,17 +1,15 @@
 import { useState, useMemo } from "react";
-import { useNavigate, Link } from "react-router-dom";
-import { categoryLabel } from "../utils/categoryLabel";
-import { FaShoppingBag, FaHeart, FaMars } from "react-icons/fa";
+import { useNavigate } from "react-router-dom";
+import { FaMars } from "react-icons/fa";
 import { motion } from "framer-motion";
-import { useShop } from "../context/ShopContext";
-import { buildProducts, categoriesOf, getPrice, menImages, sortByPrice } from "../utils/catalog";
+import CatalogCard from "../components/CatalogCard";
+import { buildProducts, categoriesOf, menImages, sortByPrice } from "../utils/catalog";
 
 const categories = categoriesOf(menImages);
 
 const MenProducts = () => {
   const [active, setActive] = useState("All");
   const [sortOrder, setSortOrder] = useState("default");
-  const { addToCart, toggleFavorite, isFavorite, isInCart } = useShop();
   const navigate = useNavigate();
 
   const products = useMemo(() => {
@@ -80,47 +78,10 @@ const MenProducts = () => {
         </div>
 
         {/* Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-          {products.map((product, i) => {
-            const price = getPrice(product.category);
-            const cartItem = { id: product.id, src: product.src, category: product.category, price };
-            return (
-              <motion.div key={product.id}
-                initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3, delay: i * 0.03 }}
-                className="rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-shadow duration-300 bg-white dark:bg-gray-800"
-              >
-                <div className="relative">
-                  <Link to={`/product/${encodeURIComponent(product.id)}`} className="block" aria-label={`View ${categoryLabel(product.category)}`}>
-                    <img src={product.src} alt={categoryLabel(product.category)} loading="lazy" className="w-full h-56 object-cover hover:scale-105 transition-transform duration-500" />
-                  </Link>
-                  {product.variants?.length > 1 && (
-                    <span className="absolute bottom-2 right-2 bg-black/70 text-white text-xs px-2 py-0.5 rounded-full">
-                      {product.variants.length} photos
-                    </span>
-                  )}
-                </div>
-                <div className="p-3 flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-medium capitalize text-gray-600 dark:text-gray-300">{categoryLabel(product.category)}</p>
-                    <p className="text-sm font-bold text-gray-900 dark:text-gray-100 mt-0.5">${price.toFixed(2)}</p>
-                  </div>
-                  <div className="flex gap-2">
-                    <button onClick={() => addToCart(cartItem)}
-                      className={`p-2 rounded-md border transition-colors ${
-                        isInCart(product.id)
-                          ? "bg-black text-white border-black dark:bg-white dark:text-black"
-                          : "border-gray-300 text-gray-600 hover:border-black dark:border-gray-600 dark:text-gray-300"
-                      }`}
-                    ><FaShoppingBag size={15} /></button>
-                    <button onClick={() => toggleFavorite(cartItem)}
-                      className="p-2 rounded-md border border-gray-300 hover:border-accent dark:border-gray-600 transition-colors"
-                    ><FaHeart size={15} className={isFavorite(product.id) ? "text-accent-dark dark:text-accent" : "text-gray-400"} /></button>
-                  </div>
-                </div>
-              </motion.div>
-            );
-          })}
+        <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5">
+          {products.map((product, i) => (
+            <CatalogCard key={product.id} product={product} index={i} />
+          ))}
         </div>
 
         {products.length === 0 && (

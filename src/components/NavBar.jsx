@@ -289,16 +289,16 @@ const Navbar = ({ onAuthOpen }) => {
           </div>
 
           {/* Mobile: show cart badge + hamburger only */}
-          <div className="md:hidden ml-auto flex items-center gap-3">
-            <Link to="/cart" aria-label="Cart" className="relative text-gray-600 dark:text-gray-300">
+          <div className="md:hidden ml-auto flex items-center gap-1">
+            <Link to="/cart" aria-label="Cart" className="relative p-2.5 text-gray-600 dark:text-gray-300">
               <FaShoppingBag size={20} />
               {cartItems.length > 0 && (
-                <span className="absolute -top-2 -right-2 bg-black text-white dark:bg-white dark:text-black text-[9px] font-bold rounded-full min-w-[16px] h-4 flex items-center justify-center px-0.5">
+                <span className="absolute top-0 right-0 bg-black text-white dark:bg-white dark:text-black text-[9px] font-bold rounded-full min-w-[16px] h-4 flex items-center justify-center px-0.5">
                   {cartItems.length}
                 </span>
               )}
             </Link>
-            <button type="button" aria-label={isMenuOpen ? "Close menu" : "Open menu"} aria-expanded={isMenuOpen} onClick={() => setIsMenuOpen(!isMenuOpen)} className="text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white">
+            <button type="button" aria-label={isMenuOpen ? "Close menu" : "Open menu"} aria-expanded={isMenuOpen} onClick={() => setIsMenuOpen(!isMenuOpen)} className="p-2.5 -mr-2.5 text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white">
               {isMenuOpen ? <FaTimes size={22} /> : <FaBars size={22} />}
             </button>
           </div>

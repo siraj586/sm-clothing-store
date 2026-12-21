@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useShop } from "../context/ShopContext";
 import { FaCheck, FaLock } from "react-icons/fa";
 import { calculateTotals, validateStep } from "../utils/checkout";
-import { categoryLabel } from "../utils/categoryLabel";
+import { itemName } from "../utils/categoryLabel";
 
 const FieldError = ({ message }) =>
   message ? <p className="mt-1 text-xs text-red-500">{message}</p> : null;
@@ -321,11 +321,11 @@ const Checkout = () => {
                   <div className="space-y-3 mb-6">
                     {cartItems.map((item) => (
                       <div key={item.id} className="flex items-center gap-4">
-                        <img src={item.src} alt={categoryLabel(item.category)}
+                        <img src={item.src} alt={itemName(item)}
                           className="w-16 h-16 object-cover rounded-lg" />
                         <div className="flex-1">
                           <p className="font-medium capitalize text-gray-900 dark:text-gray-100">
-                            {categoryLabel(item.category)}
+                            {itemName(item)}
                           </p>
                           <p className="text-sm text-gray-500 dark:text-gray-400">
                             Qty: {item.quantity}
@@ -399,7 +399,7 @@ const Checkout = () => {
                   <div key={item.id} className="flex justify-between text-sm">
                     <div>
                       <span className="text-gray-600 dark:text-gray-400 capitalize">
-                        {categoryLabel(item.category)} × {item.quantity}
+                        {itemName(item)} × {item.quantity}
                       </span>
                       {/* ✅ Size بالـ Order Summary */}
                       {item.size && (

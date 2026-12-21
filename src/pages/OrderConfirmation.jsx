@@ -2,7 +2,7 @@ import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { FaCheckCircle, FaBoxOpen, FaTruck, FaHome, FaEnvelope } from 'react-icons/fa';
 import { motion } from 'framer-motion';
-import { categoryLabel } from '../utils/categoryLabel';
+import { itemName } from '../utils/categoryLabel';
 
 const OrderConfirmation = () => {
   const { state } = useLocation();
@@ -118,12 +118,12 @@ const OrderConfirmation = () => {
                 <div key={item.id} className="flex items-center gap-4">
                   <img
                     src={item.src}
-                    alt={categoryLabel(item.category)}
+                    alt={itemName(item)}
                     className="w-14 h-14 rounded-lg object-cover bg-gray-100 dark:bg-gray-800 flex-shrink-0"
                   />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-gray-900 dark:text-gray-100 capitalize truncate">
-                      {categoryLabel(item.category)}
+                      {itemName(item)}
                     </p>
                     <p className="text-xs text-gray-400 dark:text-gray-500">
                       {item.size && `Size: ${item.size} · `}Qty: {item.quantity}
