@@ -4,10 +4,6 @@ import ReactDOM from 'react-dom/client';
 import './index.css';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import Navbar from './components/NavBar';
-import Hero from './components/Hero';
-import TrendingProducts from './components/TrendingProducts';
-import NewArrivals from './components/NewArrivals';
-import Testimonials from './components/Testimonials';
 import Footer from './components/Footer';
 import { ShopProvider } from './context/ShopContext';
 import { AuthProvider } from './context/AuthContext';
@@ -15,12 +11,13 @@ import AuthModal from './components/AuthModal';
 import PageWrapper from './components/PageWrapper';
 import FloatingButtons from './components/FloatingButtons';
 import LoadingScreen from './components/LoadingScreen';
-import SummerSpring from './components/summer&spring';
 import BottomNav from './components/BottomNav';
 import DemoBanner from './components/DemoBanner';
 import RouteEffects from './components/RouteEffects';
 
 // الصفحات دي بتتحمل لما المستخدم يفتحها بس، عشان الصفحة الرئيسية تفتح أسرع
+// حتى الصفحة الرئيسية لحالها، لأنها هي اللي فيها GSAP وحركات السكرول، فاللي بيفتح رابط منتج مباشرة ما بيحمّلها
+const Home = lazy(() => import('./pages/Home'));
 const AllProducts = lazy(() => import('./pages/AllProducts'));
 const Cart = lazy(() => import('./pages/Cart'));
 const Favorites = lazy(() => import('./pages/Favorites'));
@@ -72,17 +69,7 @@ const App = () => {
               <Navbar onAuthOpen={() => setAuthOpen(true)} />
               <Suspense fallback={<div className="min-h-screen bg-white dark:bg-gray-900" />}>
               <Routes>
-                <Route path="/" element={
-                  <PageWrapper>
-                    <>
-                      <Hero ready={!loading} />
-                      <TrendingProducts />
-                      <SummerSpring />
-                      <NewArrivals />
-                      <Testimonials />
-                    </>
-                  </PageWrapper>
-                } />
+                <Route path="/" element={<PageWrapper><Home ready={!loading} /></PageWrapper>} />
                 <Route path="/all-products" element={<PageWrapper><AllProducts /></PageWrapper>} />
                 <Route path="/cart" element={<PageWrapper><Cart /></PageWrapper>} />
                 <Route path="/favorites" element={<PageWrapper><Favorites /></PageWrapper>} />

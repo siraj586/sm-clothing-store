@@ -7,37 +7,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useShop } from '../context/ShopContext';
 import { useAuth } from '../context/AuthContext';
 import logoLight from '../assets/logo-alt-light-transparent.png';
-
-// === قراءة الكاتيغوريات ديناميكياً من المتجر ===
-const webpModules = import.meta.glob("../assets/all products/**/*.webp", { eager: true });
-const jpgModules  = import.meta.glob("../assets/all products/**/*.jpg",  { eager: true });
-const jpegModules = import.meta.glob("../assets/all products/**/*.jpeg", { eager: true });
-const pngModules  = import.meta.glob("../assets/all products/**/*.png",  { eager: true });
-
-const allRawPaths = [
-  ...Object.keys(webpModules),
-  ...Object.keys(jpgModules),
-  ...Object.keys(jpegModules),
-  ...Object.keys(pngModules),
-];
-
-const EXCLUDED = ["trending products", "new arrivals", "summer", "winter", "logo-alt-light-transparent"];
-
-const dynamicCategories = allRawPaths.reduce((acc, path) => {
-  if (EXCLUDED.some((ex) => path.toLowerCase().includes(ex.toLowerCase()))) return acc;
-  const parts = path.split("/");
-  const typeFolder = parts[parts.length - 2];
-  const catFolder  = parts[parts.length - 3];
-  const isTyped = /^t[yu]pe\s*\d+$/i.test(typeFolder);
-  const category = isTyped ? catFolder : typeFolder;
-  if (category && !acc.includes(category)) {
-    acc.push(category);
-  }
-  return acc;
-}, []);
-
-// كل الكاتيغوريات الموجودة في المتجر
-const ALL_CATEGORIES = dynamicCategories.sort();
+import { ALL_CATEGORIES } from '../utils/catalog';
 
 // الكاتيغوريات الأكثر بحثاً (trending)
 const TRENDING_SEARCHES = ALL_CATEGORIES.slice(0, 5);

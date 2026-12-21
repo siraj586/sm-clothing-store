@@ -75,7 +75,7 @@ src/
 └── assets/       Product photos and logos
 ```
 
-Product pages build their catalog from the image folders in `src/assets`, so adding a WebP photo to a category folder adds it to the store.
+Product pages build their catalog from the image folders in `src/assets`, so adding a WebP photo to a category folder adds it to the store. Prices, descriptions and categories live in one file, `src/utils/catalog.js`, which every page reads from.
 
 ## Deployment
 

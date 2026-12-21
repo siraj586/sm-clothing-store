@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
-import { ScrollTrigger } from '../lib/gsap';
+import { refreshScroll } from '../lib/scrollRefresh';
+
 
 const PageWrapper = ({ children }) => {
   return (
@@ -9,7 +10,7 @@ const PageWrapper = ({ children }) => {
       exit={{ opacity: 0, y: -20 }}
       transition={{ duration: 0.3 }}
       // حركة الدخول بتزيح الصفحة 20px، فمنعيد حساب مواقع حركات السكرول بعد ما تخلص
-      onAnimationComplete={() => ScrollTrigger.refresh()}
+      onAnimationComplete={refreshScroll}
       className="pb-16 md:pb-0"
     >
       {children}

@@ -4,48 +4,11 @@ import { categoryLabel, shortCategoryLabel } from "../utils/categoryLabel";
 import { FaShoppingBag, FaHeart, FaVenus } from "react-icons/fa";
 import { motion } from "framer-motion";
 import { useShop } from "../context/ShopContext";
-
-const webpModules  = import.meta.glob("../assets/all products/women/**/*.webp",  { eager: true });
-const jpgModules   = import.meta.glob("../assets/all products/women/**/*.jpg",   { eager: true });
-const jpegModules  = import.meta.glob("../assets/all products/women/**/*.jpeg",  { eager: true });
-
-const allRawImages = [
-  ...Object.entries(webpModules),
-  ...Object.entries(jpgModules),
-  ...Object.entries(jpegModules),
-].map(([path, mod]) => {
-  const parts = path.split("/");
-  const typeFolder = parts[parts.length - 2];
-  const catFolder  = parts[parts.length - 3];
-  const isTyped = /^t[yu]pe\s*\d+$/i.test(typeFolder);
-  const rawCategory = isTyped ? catFolder  : typeFolder;
-  const typeLabel   = isTyped ? typeFolder : "type 1";
-  // نحافظ على الاسم الأصلي (w-jeans) للـ routing، لكن نعرض بدون "w-"
-  return { id: path, src: mod.default, category: rawCategory, typeLabel, path };
-});
-
-function buildProducts(images) {
-  const map = new Map();
-  for (const img of images) {
-    const key = `${img.category}|||${img.typeLabel}`;
-    if (!map.has(key)) map.set(key, { ...img, variants: [] });
-    map.get(key).variants.push(img);
-  }
-  return Array.from(map.values());
-}
+import { buildProducts, categoriesOf, getPrice, sortByPrice, womenImages } from "../utils/catalog";
 
 const displayName = shortCategoryLabel;
 
-const categories = ["All", ...new Set(allRawImages.map((i) => i.category))].sort(
-  (a, b) => (a === "All" ? -1 : b === "All" ? 1 : a.localeCompare(b))
-);
-
-const priceByCategory = {
-  "w-hat": 22.99, "w-jeans": 54.99, "w-pants": 49.99, "w-shoes": 69.99,
-  "w-shortes": 32.99, "w-sport shoes": 79.99, "w-sweater": 58.99,
-  "w-t-shirt": 28.99, "w-tanktop": 24.99,
-};
-const getPrice = (cat) => priceByCategory[cat] ?? 39.99;
+const categories = categoriesOf(womenImages);
 
 const WomenProducts = () => {
   const [active, setActive] = useState("All");
@@ -54,14 +17,10 @@ const WomenProducts = () => {
   const navigate = useNavigate();
 
   const products = useMemo(() => {
-    const filtered = allRawImages.filter(
+    const filtered = womenImages.filter(
       (img) => active === "All" || img.category === active
     );
-    return buildProducts(filtered).sort((a, b) => {
-      if (sortOrder === "high-to-low") return getPrice(b.category) - getPrice(a.category);
-      if (sortOrder === "low-to-high") return getPrice(a.category) - getPrice(b.category);
-      return 0;
-    });
+    return sortByPrice(buildProducts(filtered), sortOrder);
   }, [active, sortOrder]);
 
   return (
