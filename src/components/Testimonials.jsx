@@ -49,7 +49,7 @@ const Testimonials = () => {
               transition={{ delay: index * 0.1 }}
               className="bg-gray-50 dark:bg-gray-800 p-6 rounded-lg shadow-sm hover:shadow-md transition-shadow"
             >
-              <div className="flex text-yellow-400 mb-4">
+              <div className="flex text-accent mb-4">
                 {[...Array(5)].map((_, i) => (
                   <FaStar key={i} className="fill-current" />
                 ))}

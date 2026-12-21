@@ -21,7 +21,7 @@ const ProductCard = ({ product }) => {
             className="w-full h-64 object-cover group-hover:scale-105 transition-transform duration-500"
           />
           {badge && (
-            <span className="absolute top-3 left-3 bg-black text-white text-xs font-semibold px-2 py-1 rounded">
+            <span className="absolute top-3 left-3 bg-accent text-black text-xs font-semibold px-2 py-1 rounded">
               {badge}
             </span>
           )}
@@ -31,7 +31,7 @@ const ProductCard = ({ product }) => {
             {title}
           </h3>
           <div className="flex items-center gap-2 mb-2">
-            <div className="flex items-center text-yellow-400">
+            <div className="flex items-center text-accent">
               {[...Array(5)].map((_, i) => (
                 <FaStar
                   key={i}

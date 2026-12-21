@@ -231,12 +231,12 @@ const AllProducts = () => {
                     <button
                       type="button"
                       onClick={() => toggleFavorite(cartItem)}
-                      className="p-2 rounded-md border border-gray-300 hover:border-pink-400 dark:border-gray-600 transition-colors"
+                      className="p-2 rounded-md border border-gray-300 hover:border-accent dark:border-gray-600 transition-colors"
                       aria-label="Favorite"
                     >
                       <FaHeart
                         size={16}
-                        className={isFav ? "text-pink-400" : "text-gray-400 dark:text-gray-300"}
+                        className={isFav ? "text-accent-dark dark:text-accent" : "text-gray-400 dark:text-gray-300"}
                       />
                     </button>
                   </div>

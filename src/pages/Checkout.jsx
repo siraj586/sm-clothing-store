@@ -372,13 +372,13 @@ const Checkout = () => {
 
                 {currentStep < steps.length - 1 ? (
                   <button type="button" onClick={handleNext}
-                    className="px-8 py-2.5 bg-black text-white dark:bg-white dark:text-black rounded-full text-sm font-semibold hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors"
+                    className="px-8 py-2.5 bg-accent text-black rounded-full text-sm font-semibold hover:bg-accent-light transition-colors"
                   >
                     Next →
                   </button>
                 ) : (
                   <button type="button" onClick={handlePlaceOrder}
-                    className="px-8 py-2.5 bg-black text-white dark:bg-white dark:text-black rounded-full text-sm font-semibold hover:bg-gray-800 transition-colors flex items-center gap-2"
+                    className="px-8 py-2.5 bg-accent text-black rounded-full text-sm font-semibold hover:bg-accent-light transition-colors flex items-center gap-2"
                   >
                     <FaLock size={12} />
                     Place Order

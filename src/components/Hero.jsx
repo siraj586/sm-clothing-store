@@ -124,7 +124,7 @@ const Hero = ({ ready = true }) => {
             </motion.h1>
 
             {/* Sale tag */}
-            <motion.div variants={itemVariants} className="inline-block bg-black dark:bg-white text-white dark:text-black px-5 py-2 text-sm font-bold mb-4 rounded-sm">
+            <motion.div variants={itemVariants} className="inline-block bg-accent text-black px-5 py-2 text-sm font-bold mb-4 rounded-sm">
               SALE UP TO 30% OFF
             </motion.div>
 

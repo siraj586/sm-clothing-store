@@ -36,7 +36,7 @@ const BottomNav = () => {
               <div className="relative">
                 <Icon size={20} />
                 {badge > 0 && (
-                  <span className="absolute -top-2 -right-2.5 bg-black dark:bg-white text-white dark:text-black text-[9px] font-bold rounded-full min-w-[16px] h-4 flex items-center justify-center px-0.5">
+                  <span className="absolute -top-2 -right-2.5 bg-accent text-black text-[9px] font-bold rounded-full min-w-[16px] h-4 flex items-center justify-center px-0.5">
                     {badge > 99 ? '99+' : badge}
                   </span>
                 )}
