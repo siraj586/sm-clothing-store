@@ -77,7 +77,7 @@ const HomeProductDetail = () => {
                 className="w-full h-[480px] object-cover transition-all duration-300"
               />
               {product.badge && (
-                <span className="absolute top-4 left-4 bg-black text-white text-xs font-semibold px-3 py-1 rounded">
+                <span className="absolute top-4 left-4 bg-accent text-black text-xs font-semibold px-3 py-1 rounded">
                   {product.badge}
                 </span>
               )}
@@ -116,7 +116,7 @@ const HomeProductDetail = () => {
 
               {/* Rating */}
               <div className="flex items-center gap-2 mt-3">
-                <div className="flex items-center text-yellow-400">
+                <div className="flex items-center text-accent">
                   {[...Array(5)].map((_, i) => (
                     <FaStar key={i} className={i < Math.floor(product.rating) ? 'fill-current' : 'text-gray-300'} size={16} />
                   ))}
@@ -200,7 +200,7 @@ const HomeProductDetail = () => {
                 }}
                 className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-full font-semibold transition-colors ${inCart
                     ? 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200'
-                    : 'bg-black text-white hover:bg-gray-800'
+                    : 'bg-accent text-black hover:bg-accent-light'
                   }`}
               >
                 <FaShoppingBag size={16} />
@@ -211,11 +211,11 @@ const HomeProductDetail = () => {
                 type="button"
                 onClick={() => toggleFavorite(cartProduct)}
                 className={`p-3 rounded-full border transition-colors ${isFav
-                    ? 'border-pink-400 bg-pink-50 dark:bg-pink-900/20'
-                    : 'border-gray-300 hover:border-pink-400 dark:border-gray-600'
+                    ? 'border-accent bg-accent/10'
+                    : 'border-gray-300 hover:border-accent dark:border-gray-600'
                   }`}
               >
-                <FaHeart size={18} className={isFav ? 'text-pink-400' : 'text-gray-400'} />
+                <FaHeart size={18} className={isFav ? 'text-accent-dark dark:text-accent' : 'text-gray-400'} />
               </button>
             </div>
 

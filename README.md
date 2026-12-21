@@ -31,6 +31,18 @@ A demo fashion store for men and women, built with React as a front-end portfoli
 |---|---|---|
 | ![Checkout showing field errors](docs/screenshots/checkout.png) | ![Product list in dark mode](docs/screenshots/dark.png) | ![Men's collection on a phone](docs/screenshots/mobile.png) |
 
+## Colours
+
+The site follows a 60-30-10 rule, set up in `tailwind.config.js`:
+
+| Role | Light mode | Dark mode |
+|---|---|---|
+| Background (60%) | White `#ffffff` | Deep navy `#161a2e` |
+| Text, navbar, cards (30%) | Navy `#292f52` | Navy `#292f52` with white text |
+| Accent (10%) | Camel `#c8a165` | Camel `#c8a165` |
+
+Camel is only for things people click or should notice: the main buttons, sale badges, cart counts, favourites and ratings. Buttons in camel keep navy text in both modes. Pink stays as a small touch in the women's section.
+
 ## Tech stack
 
 - React 19 with Vite

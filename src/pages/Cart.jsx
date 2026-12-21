@@ -140,7 +140,7 @@ const Cart = () => {
 <button
   type="button"
   onClick={() => navigate('/checkout')}
-  className="mt-4 w-full px-8 py-3 bg-black text-white rounded-full font-semibold hover:bg-gray-800 transition-colors flex items-center justify-center gap-2"
+  className="mt-4 w-full px-8 py-3 bg-accent text-black rounded-full font-semibold hover:bg-accent-light transition-colors flex items-center justify-center gap-2"
 >
   Proceed to Checkout →
 </button>

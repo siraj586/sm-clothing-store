@@ -114,8 +114,8 @@ const MenProducts = () => {
                       }`}
                     ><FaShoppingBag size={15} /></button>
                     <button onClick={() => toggleFavorite(cartItem)}
-                      className="p-2 rounded-md border border-gray-300 hover:border-pink-400 dark:border-gray-600 transition-colors"
-                    ><FaHeart size={15} className={isFavorite(product.id) ? "text-pink-400" : "text-gray-400"} /></button>
+                      className="p-2 rounded-md border border-gray-300 hover:border-accent dark:border-gray-600 transition-colors"
+                    ><FaHeart size={15} className={isFavorite(product.id) ? "text-accent-dark dark:text-accent" : "text-gray-400"} /></button>
                   </div>
                 </div>
               </motion.div>

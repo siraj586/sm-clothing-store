@@ -100,7 +100,7 @@ const SummerSpring = () => {
     <section
       ref={sectionRef}
       className="
-        bg-zinc-100 dark:bg-zinc-950
+        bg-gray-100 dark:bg-gray-950
         text-gray-900 dark:text-white
         py-16 md:py-10 overflow-hidden transition-colors duration-300
       "
@@ -110,17 +110,17 @@ const SummerSpring = () => {
         {/* Header */}
         <div className="mb-8 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
           <div>
-            <p className="text-xs font-semibold tracking-[0.4em] text-zinc-400 dark:text-zinc-500 uppercase mb-3">
+            <p className="text-xs font-semibold tracking-[0.4em] text-gray-400 dark:text-gray-500 uppercase mb-3">
               Limited Drop · 2026
             </p>
             <h2 className="text-5xl md:text-6xl font-black tracking-tight leading-none text-gray-900 dark:text-white">
               <span data-title="spring" className="block">SPRING /</span>
-              <span data-title="summer" className="block text-zinc-400 dark:text-zinc-500">SUMMER</span>
+              <span data-title="summer" className="block text-gray-400 dark:text-gray-500">SUMMER</span>
             </h2>
           </div>
 
           <div data-title="intro" className="md:text-right max-w-sm">
-            <p className="text-zinc-500 dark:text-zinc-400 text-sm leading-relaxed mb-5">
+            <p className="text-gray-500 dark:text-gray-400 text-sm leading-relaxed mb-5">
               Fresh colors, lightweight fabrics and modern silhouettes — built for the warm season ahead.
             </p>
             <Link
@@ -140,7 +140,7 @@ const SummerSpring = () => {
         </div>
 
         {/* Divider */}
-        <div className="w-full h-px bg-zinc-200 dark:bg-zinc-800 mb-6" />
+        <div className="w-full h-px bg-gray-200 dark:bg-gray-800 mb-6" />
       </div>
 
       {/* Gallery */}
@@ -182,7 +182,7 @@ const SummerSpring = () => {
               {/* Label: دايمًا ظاهر على الموبايل، وعند المرور على الديسكتوب */}
               <div className="absolute bottom-0 left-0 right-0 p-4 md:translate-y-2 md:group-hover:translate-y-0 md:opacity-0 md:group-hover:opacity-100 md:group-focus-visible:opacity-100 transition-all duration-300">
                 <p className="text-white font-bold text-sm tracking-wide">{item.label}</p>
-                <p className="text-zinc-200 text-xs mt-0.5">Summer 2026</p>
+                <p className="text-gray-200 text-xs mt-0.5">Summer 2026</p>
               </div>
             </Link>
           ))}
@@ -195,11 +195,11 @@ const SummerSpring = () => {
         whileInView={{ opacity: 1 }}
         viewport={{ once: true }}
         transition={{ duration: 0.6, delay: 0.2 }}
-        className="mt-8 px-4 flex flex-wrap items-center justify-center gap-6 text-xs font-semibold tracking-widest text-zinc-400 dark:text-zinc-500 uppercase"
+        className="mt-8 px-4 flex flex-wrap items-center justify-center gap-6 text-xs font-semibold tracking-widest text-gray-400 dark:text-gray-500 uppercase"
       >
         {['Free Shipping over $50', 'New Drops Weekly', 'Easy Returns'].map((t) => (
           <span key={t} className="flex items-center gap-2">
-            <span className="w-1 h-1 rounded-full bg-zinc-300 dark:bg-zinc-600 inline-block" />
+            <span className="w-1 h-1 rounded-full bg-gray-300 dark:bg-gray-600 inline-block" />
             {t}
           </span>
         ))}

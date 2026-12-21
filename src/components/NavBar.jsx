@@ -262,14 +262,14 @@ const Navbar = ({ onAuthOpen }) => {
             <Link to="/favorites" className="relative text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white" aria-label="Favorites">
               <FaHeart size={18} />
               {favoriteItems.length > 0 && (
-                <span className="absolute -top-2 -right-2 bg-black text-white dark:bg-white dark:text-black text-[10px] rounded-full px-1">{favoriteItems.length}</span>
+                <span className="absolute -top-2 -right-2 bg-accent text-black text-[10px] font-semibold rounded-full px-1">{favoriteItems.length}</span>
               )}
             </Link>
 
             <Link to="/cart" className="relative flex items-center space-x-1 text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white" aria-label="Cart">
               <FaShoppingBag size={18} />
               {cartItems.length > 0 && (
-                <span className="absolute -top-2 -right-2 bg-black text-white dark:bg-white dark:text-black text-[10px] rounded-full px-1">{cartItems.length}</span>
+                <span className="absolute -top-2 -right-2 bg-accent text-black text-[10px] font-semibold rounded-full px-1">{cartItems.length}</span>
               )}
             </Link>
           </div>
@@ -435,7 +435,7 @@ const SearchDropdownContent = ({ query, suggestions, recentSearches, trendingSea
 
       <div className="px-4 py-1.5">
         <span className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider flex items-center gap-1.5">
-          <FaFire size={10} className="text-orange-400" /> Trending
+          <FaFire size={10} className="text-accent" /> Trending
         </span>
       </div>
       {trendingSearches.map((t, i) => (
@@ -446,7 +446,7 @@ const SearchDropdownContent = ({ query, suggestions, recentSearches, trendingSea
           className={`w-full text-left px-4 py-2 flex items-center gap-3 text-sm transition-colors ${i + recentSearches.length === highlightedIdx ? 'bg-gray-100 dark:bg-gray-700' : 'hover:bg-gray-50 dark:hover:bg-gray-700/50'
             } text-gray-700 dark:text-gray-200`}
         >
-          <FaFire size={12} className="text-orange-400" />
+          <FaFire size={12} className="text-accent" />
           <span className="capitalize">{categoryLabel(t)}</span>
         </button>
       ))}

@@ -78,7 +78,7 @@ const Favorites = () => {
                   <button
                     type="button"
                     onClick={() => toggleFavorite(item)}
-                    className="px-3 py-2 rounded-md border border-pink-300 hover:border-pink-500 text-sm text-pink-600 dark:border-pink-800 dark:text-pink-300 dark:hover:border-pink-600"
+                    className="px-3 py-2 rounded-md border border-gray-300 hover:border-black text-sm text-gray-700 dark:border-gray-600 dark:text-gray-200 dark:hover:border-white"
                     aria-label="Remove from favorites"
                   >
                     Remove
