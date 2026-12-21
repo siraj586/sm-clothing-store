@@ -30,7 +30,11 @@ export const ShopProvider = ({ children }) => {
     localStorage.setItem('favoriteItems', JSON.stringify(favoriteItems));
   }, [favoriteItems]);
 
-  const cartIdSet = useMemo(() => new Set(cartItems.map((i) => i.id)), [cartItems]);
+  // المنتج اللي انزاد من صفحة التفاصيل إلو id فيه المقاس، و baseId هو id الكارد بالقوائم
+  const cartIdSet = useMemo(
+    () => new Set(cartItems.flatMap((i) => (i.baseId ? [i.id, i.baseId] : [i.id]))),
+    [cartItems]
+  );
   const favoriteIdSet = useMemo(
     () => new Set(favoriteItems.map((i) => i.id)),
     [favoriteItems]

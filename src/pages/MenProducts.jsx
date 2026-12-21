@@ -4,43 +4,9 @@ import { categoryLabel } from "../utils/categoryLabel";
 import { FaShoppingBag, FaHeart, FaMars } from "react-icons/fa";
 import { motion } from "framer-motion";
 import { useShop } from "../context/ShopContext";
+import { buildProducts, categoriesOf, getPrice, menImages, sortByPrice } from "../utils/catalog";
 
-const webpModules = import.meta.glob("../assets/all products/men/**/*.webp", { eager: true });
-const pngModules  = import.meta.glob("../assets/all products/men/**/*.png",  { eager: true });
-
-const allRawImages = [
-  ...Object.entries(webpModules),
-  ...Object.entries(pngModules),
-].map(([path, mod]) => {
-  const parts = path.split("/");
-  const typeFolder = parts[parts.length - 2];
-  const catFolder  = parts[parts.length - 3];
-  const isTyped = /^t[yu]pe\s*\d+$/i.test(typeFolder);
-  const category  = isTyped ? catFolder  : typeFolder;
-  const typeLabel = isTyped ? typeFolder : "type 1";
-  return { id: path, src: mod.default, category, typeLabel, path };
-});
-
-// نجمع: لكل (category + typeLabel) → أول صورة تمثّله في الـ Grid
-function buildProducts(images) {
-  const map = new Map();
-  for (const img of images) {
-    const key = `${img.category}|||${img.typeLabel}`;
-    if (!map.has(key)) map.set(key, { ...img, variants: [] });
-    map.get(key).variants.push(img);
-  }
-  return Array.from(map.values());
-}
-
-const categories = ["All", ...new Set(allRawImages.map((i) => i.category))].sort(
-  (a, b) => (a === "All" ? -1 : b === "All" ? 1 : a.localeCompare(b))
-);
-
-const priceByCategory = {
-  Belt: 24.99, hat: 18.99, shoes: 79.99,
-  shorts: 34.99, sunglasses: 28.99, "tank top": 22.99, wallet: 37.99,
-};
-const getPrice = (cat) => priceByCategory[cat] ?? 44.99;
+const categories = categoriesOf(menImages);
 
 const MenProducts = () => {
   const [active, setActive] = useState("All");
@@ -49,14 +15,10 @@ const MenProducts = () => {
   const navigate = useNavigate();
 
   const products = useMemo(() => {
-    const filtered = allRawImages.filter(
+    const filtered = menImages.filter(
       (img) => active === "All" || img.category === active
     );
-    return buildProducts(filtered).sort((a, b) => {
-      if (sortOrder === "high-to-low") return getPrice(b.category) - getPrice(a.category);
-      if (sortOrder === "low-to-high") return getPrice(a.category) - getPrice(b.category);
-      return 0;
-    });
+    return sortByPrice(buildProducts(filtered), sortOrder);
   }, [active, sortOrder]);
 
   return (

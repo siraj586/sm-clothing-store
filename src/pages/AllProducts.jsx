@@ -4,66 +4,9 @@ import { useState, useMemo } from "react";
 import { FaShoppingBag, FaHeart } from "react-icons/fa";
 import { useShop } from "../context/ShopContext";
 
-// نجمع كل صور webp من المجلد الكامل
-const webpModules = import.meta.glob("../assets/all products/**/*.webp", { eager: true });
-const jpgModules  = import.meta.glob("../assets/all products/**/*.jpg",  { eager: true });
-const jpegModules = import.meta.glob("../assets/all products/**/*.jpeg", { eager: true });
-const pngModules  = import.meta.glob("../assets/all products/**/*.png",  { eager: true });
+import { allImages, buildProducts, categoriesOf, getPrice, sortByPrice } from "../utils/catalog";
 
-const allRawImages = [
-  ...Object.entries(webpModules),
-  ...Object.entries(jpgModules),
-  ...Object.entries(jpegModules),
-  ...Object.entries(pngModules),
-].map(([path, mod]) => {
-  const parts = path.split("/");
-  // مثال path: ../assets/all products/men/Belt/type 1/1.webp
-  // parts[-2] = "type 1", parts[-3] = "Belt", parts[-4] = "men"
-  const fileName   = parts[parts.length - 1];
-  const typeFolder = parts[parts.length - 2]; // "type 1" أو اسم الكاتيغوري مباشرة
-  const catFolder  = parts[parts.length - 3]; // "Belt" أو "all products"
-
-  // إذا الـ typeFolder بيبدأ بـ "type" أو "tupe" = هيكل جديد
-  const isTyped = /^t[yu]pe\s*\d+$/i.test(typeFolder);
-
-  const category = isTyped ? catFolder : typeFolder;
-  const typeLabel = isTyped ? typeFolder : "type 1";
-
-  return { id: path, src: mod.default, category, typeLabel, fileName, path };
-});
-
-// نستثني مجلدات مش منتجات (trending, new arrivals, summer, winter)
-const EXCLUDED = ["trending products", "new arrivals", "summer", "winter", "logo-alt-light-transparent"];
-const allImages = allRawImages.filter(
-  (img) => !EXCLUDED.some((ex) => img.path.toLowerCase().includes(ex.toLowerCase()))
-);
-
-// نجمع: لكل (category + typeLabel) → نمثّله بأول صورة فقط في الـ Grid
-function buildProducts(images) {
-  const map = new Map();
-  for (const img of images) {
-    const key = `${img.category}|||${img.typeLabel}`;
-    if (!map.has(key)) {
-      map.set(key, { ...img, variants: [] });
-    }
-    map.get(key).variants.push(img);
-  }
-  return Array.from(map.values());
-}
-
-const categories = ["All", ...new Set(allImages.map((i) => i.category))].sort(
-  (a, b) => (a === "All" ? -1 : b === "All" ? 1 : a.localeCompare(b))
-);
-
-const priceByCategory = {
-  bag: 49.99, Belt: 24.99, hat: 18.99, shoes: 79.99,
-  shorts: 34.99, sunglasses: 28.99, "tank top": 22.99, wallet: 37.99,
-  // women
-  "w-hat": 22.99, "w-jeans": 54.99, "w-pants": 49.99, "w-shoes": 69.99,
-  "w-shortes": 32.99, "w-sport shoes": 79.99, "w-sweater": 58.99,
-  "w-t-shirt": 28.99, "w-tanktop": 24.99,
-};
-const getPrice = (cat) => priceByCategory[cat] ?? 44.99;
+const categories = categoriesOf(allImages);
 
 // Fuzzy match helper — بيشتغل حتى لو في غلطة إملائية
 const fuzzyMatch = (query, target) => {
@@ -123,11 +66,7 @@ const AllProducts = () => {
   // الخطوة 3: من نتائج البحث منعرض الفئة المختارة ومنرتبها
   const products = useMemo(() => {
     const filtered = searchResults.filter((img) => active === "All" || img.category === active);
-    return buildProducts(filtered).sort((a, b) => {
-      if (sortOrder === "high-to-low") return getPrice(b.category) - getPrice(a.category);
-      if (sortOrder === "low-to-high") return getPrice(a.category) - getPrice(b.category);
-      return 0;
-    });
+    return sortByPrice(buildProducts(filtered), sortOrder);
   }, [searchResults, active, sortOrder]);
 
   return (

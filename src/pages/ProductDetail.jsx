@@ -3,61 +3,7 @@ import { useState, useMemo } from 'react';
 import { FaShoppingBag, FaHeart, FaArrowLeft, FaSearchPlus, FaTimes } from 'react-icons/fa';
 import { useShop } from '../context/ShopContext';
 import { categoryLabel, shortCategoryLabel } from '../utils/categoryLabel';
-
-// ======= تحميل كل الصور =======
-const webpModules = import.meta.glob('../assets/all products/**/*.webp', { eager: true });
-const jpgModules = import.meta.glob('../assets/all products/**/*.jpg', { eager: true });
-const jpegModules = import.meta.glob('../assets/all products/**/*.jpeg', { eager: true });
-const pngModules = import.meta.glob('../assets/all products/**/*.png', { eager: true });
-
-const allRawImages = [
-  ...Object.entries(webpModules),
-  ...Object.entries(jpgModules),
-  ...Object.entries(jpegModules),
-  ...Object.entries(pngModules),
-].map(([path, mod]) => {
-  const parts = path.split('/');
-  const typeFolder = parts[parts.length - 2];
-  const catFolder = parts[parts.length - 3];
-  const isTyped = /^t[yu]pe\s*\d+$/i.test(typeFolder);
-  const category = isTyped ? catFolder : typeFolder;
-  const typeLabel = isTyped ? typeFolder : 'type 1';
-  return { id: path, src: mod.default, category, typeLabel, path };
-});
-
-const EXCLUDED = ['trending products', 'new arrivals', 'summer', 'winter'];
-const allImages = allRawImages.filter(
-  (img) => !EXCLUDED.some((ex) => img.path.toLowerCase().includes(ex.toLowerCase()))
-);
-
-// ======= أسعار ووصف =======
-const priceByCategory = {
-  bag: 49.99, Belt: 24.99, hat: 18.99, shoes: 79.99,
-  shorts: 34.99, sunglasses: 28.99, 'tank top': 22.99, wallet: 37.99,
-  'w-hat': 22.99, 'w-jeans': 54.99, 'w-pants': 49.99, 'w-shoes': 69.99,
-  'w-shortes': 32.99, 'w-sport shoes': 79.99, 'w-sweater': 58.99,
-  'w-t-shirt': 28.99, 'w-tanktop': 24.99,
-};
-
-const descriptionByCategory = {
-  bag: 'Crafted from premium materials, this bag combines style and functionality.',
-  Belt: 'A classic belt made from genuine leather. Adjustable and versatile.',
-  hat: 'A stylish hat designed for comfort and protection.',
-  shoes: 'Step up your style with these premium shoes. Designed for all-day comfort.',
-  shorts: 'Lightweight and comfortable shorts perfect for warm weather.',
-  sunglasses: 'Protect your eyes in style with UV-400 polarized lenses.',
-  'tank top': 'A versatile tank top made from soft cotton blend.',
-  wallet: 'A slim functional wallet with multiple card slots. Made from premium leather.',
-  'w-hat': 'A chic women\'s hat that blends style and comfort effortlessly.',
-  'w-jeans': 'Perfectly fitted women\'s jeans crafted for everyday elegance.',
-  'w-pants': 'Stylish and comfortable pants for the modern woman.',
-  'w-shoes': 'Elegant women\'s shoes designed for style and all-day comfort.',
-  'w-shortes': 'Trendy women\'s shorts perfect for warm sunny days.',
-  'w-sport shoes': 'Performance sport shoes built for active women.',
-  'w-sweater': 'A cozy premium knit sweater for cool days.',
-  'w-t-shirt': 'Soft and breathable women\'s t-shirt for everyday wear.',
-  'w-tanktop': 'A lightweight tank top perfect for layering or wearing alone.',
-};
+import { allImages, getDescription, getPrice } from '../utils/catalog';
 
 const sizes = ['XS', 'S', 'M', 'L', 'XL'];
 
@@ -136,14 +82,16 @@ const ProductDetail = () => {
   }
 
   const category = clickedImage.category;
-  const price = priceByCategory[category] ?? 44.99;
-  const description = descriptionByCategory[category] ?? 'A premium quality product for the modern lifestyle.';
+  const price = getPrice(category);
+  const description = getDescription(category);
   const selectedColor = colorPalettes[typeIndex % colorPalettes.length];
   const isFav = isFavorite(`${currentImage?.id}-${selectedSize || 'no-size'}`);
   const inCart = isInCart(`${currentImage?.id}-${selectedSize || 'no-size'}`);
 
   const cartProduct = {
     id: `${currentImage?.id}-${selectedSize || 'no-size'}`,
+    // id الكارد بصفحات القوائم، حتى تعرف إنو المنتج صار بالسلة
+    baseId: currentImages[0]?.id,
     src: currentImage?.src,
     category,
     price,
