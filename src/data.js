@@ -8,9 +8,9 @@ import img7 from "./assets/all products/trending products/3.jpeg"
 import img8 from "./assets/all products/trending products/4.jpeg"
 
 // ===== مثال: القميص الكتان عنده 3 ألوان =====
-// import shirtBeige from "./assets/all products/summer/shirt-beige-linen.jpg";
-// import shirtBlue  from "./assets/all products/summer/shirt-blue-linen.jpg";
-// import shirtNavy  from "./assets/all products/summer/shirt-navy-linen.jpg";
+// import shirtBeige from "./assets/all products/men/shirt/type 3/shirt-beige-linen.jpg";
+// import shirtBlue  from "./assets/all products/men/shirt/type 2/shirt-blue-linen.jpg";
+// import shirtNavy  from "./assets/all products/men/shirt/type 1/shirt-navy-linen.jpg";
 
 export const trendingProducts = [
   {

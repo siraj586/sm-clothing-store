@@ -1,10 +1,9 @@
-import { useSearchParams, useNavigate, Link } from "react-router-dom";
+import { useSearchParams, useNavigate } from "react-router-dom";
 import { categoryLabel } from "../utils/categoryLabel";
 import { useState, useMemo } from "react";
-import { FaShoppingBag, FaHeart } from "react-icons/fa";
-import { useShop } from "../context/ShopContext";
+import CatalogCard from "../components/CatalogCard";
 
-import { allImages, buildProducts, categoriesOf, getPrice, sortByPrice } from "../utils/catalog";
+import { allImages, buildProducts, categoriesOf, sortByPrice } from "../utils/catalog";
 
 const categories = categoriesOf(allImages);
 
@@ -41,7 +40,6 @@ const AllProducts = () => {
   const [active, setActive] = useState(() => categoryForSearch(searchQuery));
   const [prevSearchQuery, setPrevSearchQuery] = useState(searchQuery);
   const [sortOrder, setSortOrder] = useState("default");
-  const { addToCart, toggleFavorite, isFavorite, isInCart } = useShop();
   const navigate = useNavigate();
 
   // لما البحث يتغير نرجّع الفئة المناسبة، والمستخدم يقدر يغيرها بعدين
@@ -181,69 +179,10 @@ const AllProducts = () => {
         )}
 
         {/* Grid — كل كارد = نوع واحد (type) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
-          {products.map((product) => {
-            const price = getPrice(product.category);
-            const isFav = isFavorite(product.id);
-            const inCart = isInCart(product.id);
-            const cartItem = { id: product.id, src: product.src, category: product.category, price };
-
-            return (
-              <div
-                key={product.id}
-                className="rounded-lg overflow-hidden shadow-sm hover:shadow-lg transition-shadow duration-300 bg-white dark:bg-gray-800"
-              >
-                <div className="relative">
-                  <Link to={`/product/${encodeURIComponent(product.id)}`} className="block" aria-label={`View ${categoryLabel(product.category)}`}>
-                    <img src={product.src} alt={categoryLabel(product.category)} loading="lazy" className="w-full h-52 sm:h-64 object-cover hover:scale-105 transition-transform duration-500" />
-                  </Link>
-                  {/* عدد الأنواع المتاحة */}
-                  {product.variants && product.variants.length > 1 && (
-                    <span className="absolute bottom-2 right-2 bg-black/70 text-white text-xs px-2 py-0.5 rounded-full">
-                      {product.variants.length} photos
-                    </span>
-                  )}
-                </div>
-
-                <div className="p-3 flex items-center justify-between">
-                  <div>
-                    <span className="text-sm font-medium capitalize text-gray-600 dark:text-gray-300">
-                      {categoryLabel(product.category)}
-                    </span>
-                    <div className="text-sm font-bold text-gray-900 dark:text-gray-100 mt-1">
-                      ${price.toFixed(2)}
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => addToCart(cartItem)}
-                      className={`p-2 rounded-md border transition-colors ${
-                        inCart
-                          ? "bg-black text-white border-black dark:bg-white dark:text-black"
-                          : "border-gray-300 text-gray-600 hover:border-black dark:border-gray-600 dark:text-gray-300"
-                      }`}
-                      aria-label="Add to cart"
-                    >
-                      <FaShoppingBag size={16} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => toggleFavorite(cartItem)}
-                      className="p-2 rounded-md border border-gray-300 hover:border-accent dark:border-gray-600 transition-colors"
-                      aria-label="Favorite"
-                    >
-                      <FaHeart
-                        size={16}
-                        className={isFav ? "text-accent-dark dark:text-accent" : "text-gray-400 dark:text-gray-300"}
-                      />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+        <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6">
+          {products.map((product, i) => (
+            <CatalogCard key={product.id} product={product} index={i} />
+          ))}
         </div>
       </div>
     </section>

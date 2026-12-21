@@ -2,24 +2,10 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useState, useMemo } from 'react';
 import { FaShoppingBag, FaHeart, FaArrowLeft, FaSearchPlus, FaTimes } from 'react-icons/fa';
 import { useShop } from '../context/ShopContext';
-import { categoryLabel, shortCategoryLabel } from '../utils/categoryLabel';
-import { allImages, getDescription, getPrice } from '../utils/catalog';
+import { categoryLabel } from '../utils/categoryLabel';
+import { allImages, getDescription } from '../utils/catalog';
 
 const sizes = ['XS', 'S', 'M', 'L', 'XL'];
-
-// ألوان للـ swatches — يتناوب عليها كل type
-const colorPalettes = [
-  { name: 'Midnight', hex: '#1a1a2e' },
-  { name: 'Caramel', hex: '#c19a6b' },
-  { name: 'Slate', hex: '#4a5568' },
-  { name: 'Burgundy', hex: '#7c2d3e' },
-  { name: 'Olive', hex: '#6b7c45' },
-  { name: 'Sand', hex: '#d4b896' },
-  { name: 'Navy', hex: '#1e3a5f' },
-  { name: 'Rust', hex: '#b5451b' },
-  { name: 'Forest', hex: '#2d5a27' },
-  { name: 'Ivory', hex: '#f5f0e8' },
-];
 
 const ProductDetail = () => {
   const { id } = useParams();
@@ -44,7 +30,12 @@ const ProductDetail = () => {
       if (!map.has(img.typeLabel)) map.set(img.typeLabel, []);
       map.get(img.typeLabel).push(img);
     }
-    return Array.from(map.entries()).map(([typeLabel, images]) => ({ typeLabel, images }));
+    return Array.from(map.entries()).map(([typeLabel, images]) => ({
+      typeLabel,
+      name: images[0].name,
+      price: images[0].price,
+      images,
+    }));
   }, [clickedImage]);
 
   // نعرف الـ type index الابتدائي بناءً على الصورة المضغوطة
@@ -82,11 +73,13 @@ const ProductDetail = () => {
   }
 
   const category = clickedImage.category;
-  const price = getPrice(category);
   const description = getDescription(category);
-  const selectedColor = colorPalettes[typeIndex % colorPalettes.length];
   const isFav = isFavorite(`${currentImage?.id}-${selectedSize || 'no-size'}`);
   const inCart = isInCart(`${currentImage?.id}-${selectedSize || 'no-size'}`);
+
+  // كل style إلو اسمو وسعرو من utils/products.js
+  const productTitle = currentGroup.name;
+  const price = currentGroup.price;
 
   const cartProduct = {
     id: `${currentImage?.id}-${selectedSize || 'no-size'}`,
@@ -94,14 +87,10 @@ const ProductDetail = () => {
     baseId: currentImages[0]?.id,
     src: currentImage?.src,
     category,
+    name: productTitle,
     price,
     size: selectedSize,
-    color: selectedColor?.name,
-    type: currentGroup?.typeLabel,
   };
-
-  // عنوان المنتج: نحوّل "w-jeans" → "Jeans" و "tank top" → "Tank Top"
-  const productTitle = shortCategoryLabel(category);
 
   return (
     <section className="min-h-screen bg-white dark:bg-gray-900 py-12">
@@ -249,36 +238,29 @@ const ProductDetail = () => {
               {description}
             </p>
 
-            {/* ===== Type / Color Swatches ===== */}
+            {/* ===== Style Swatches ===== */}
             {typeGroups.length > 1 && (
               <div>
                 <p className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-3">
                   Style
-                  <span className="ml-2 font-normal text-gray-500 capitalize">
-                    — {currentGroup?.typeLabel} · {selectedColor?.name}
-                  </span>
+                  <span className="ml-2 font-normal text-gray-500">— {productTitle}</span>
                 </p>
                 <div className="flex gap-3 flex-wrap items-center">
                   {typeGroups.map((group, idx) => {
-                    const color = colorPalettes[idx % colorPalettes.length];
                     const thumbSrc = group.images[0]?.src;
                     return (
                       <button
                         key={group.typeLabel}
                         onClick={() => handleTypeChange(idx)}
-                        title={`${group.typeLabel} — ${color.name}`}
-                        className={`relative w-14 h-14 rounded-lg overflow-hidden border-2 transition-all duration-200 ${typeIndex === idx
+                        title={group.name}
+                        aria-label={group.name}
+                        aria-pressed={typeIndex === idx}
+                        className={`w-14 h-14 rounded-lg overflow-hidden border-2 transition-all duration-200 ${typeIndex === idx
                             ? 'border-black dark:border-white scale-110 shadow-lg'
                             : 'border-gray-200 dark:border-gray-700 opacity-70 hover:opacity-100 hover:scale-105'
                           }`}
                       >
-                        {/* صورة مصغرة */}
-                        <img src={thumbSrc} alt={group.typeLabel} className="w-full h-full object-cover" />
-                        {/* شريط لون في الأسفل */}
-                        <div
-                          className="absolute bottom-0 left-0 right-0 h-1.5"
-                          style={{ backgroundColor: color.hex }}
-                        />
+                        <img src={thumbSrc} alt="" className="w-full h-full object-cover" />
                       </button>
                     );
                   })}

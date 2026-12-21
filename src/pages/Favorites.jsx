@@ -1,7 +1,7 @@
 import { FaHeart } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import { useShop } from '../context/ShopContext';
-import { categoryLabel } from '../utils/categoryLabel';
+import { itemName } from '../utils/categoryLabel';
 
 const Favorites = () => {
   const { favoriteItems, toggleFavorite } = useShop();
@@ -18,7 +18,8 @@ const Favorites = () => {
             </h1>
           </div>
 
-          <div className="flex items-center gap-2">
+          {/* عالموبايل في شريط تحت فيه Home و Shop، فمنخبّي هالأزرار */}
+          <div className="hidden sm:flex items-center gap-2">
             <button
               type="button"
               onClick={() => navigate('/')}
@@ -62,13 +63,13 @@ const Favorites = () => {
               >
                 <img
                   src={item.src}
-                  alt={categoryLabel(item.category)}
+                  alt={itemName(item)}
                   className="w-full h-56 object-cover"
                 />
                 <div className="p-4 flex items-start justify-between gap-4">
                   <div>
                     <div className="font-medium capitalize text-gray-900 dark:text-gray-100">
-                      {categoryLabel(item.category)}
+                      {itemName(item)}
                     </div>
                     <div className="mt-2 font-bold text-gray-900 dark:text-gray-100">
                       ${item.price.toFixed(2)}

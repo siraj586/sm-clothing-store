@@ -9,3 +9,6 @@ export const shortCategoryLabel = (category = '') =>
 
 export const categoryLabel = (category = '') =>
   /^w-/i.test(category) ? `Women's ${shortCategoryLabel(category)}` : shortCategoryLabel(category);
+
+// اسم المنتج بالسلة والمفضلة والطلب. الأغراض اللي انحفظت قبل ما يصير في أسامي ما فيها name
+export const itemName = (item) => item.name ?? categoryLabel(item.category);
